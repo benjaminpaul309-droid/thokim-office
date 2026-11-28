@@ -618,10 +618,13 @@ input[type=date]:focus,input[type=time]:focus{border-color:#D6B98E;box-shadow:0 
     var todayEv = st.events.filter(function(e){ return e.date === t; });
     var evDone = todayEv.filter(function(e){ return e.done; }).length;
     var todoDone = st.todos.filter(function(x){ return x.done; }).length;
+    var hasMotto = !!(st.motto.text || "").trim() || !!st.motto.done;
     return {
       todayEv: todayEv, evDone: evDone, evLeft: todayEv.length - evDone,
       todoAll: st.todos.length, todoDone: todoDone, todoLeft: st.todos.length - todoDone,
-      total: todayEv.length + st.todos.length, done: evDone + todoDone
+      hasMotto: hasMotto,
+      total: todayEv.length + st.todos.length + (hasMotto ? 1 : 0),
+      done: evDone + todoDone + (st.motto.done ? 1 : 0)
     };
   }
 
@@ -781,10 +784,10 @@ input[type=date]:focus,input[type=time]:focus{border-color:#D6B98E;box-shadow:0 
   function renderToday(){
     var c = counts(), items = [];
     c.todayEv.filter(function(e){ return !e.done; }).forEach(function(e){
-      items.push({ kind:"plan", id:e.id, em:e.time || "📅", title:e.title, cat:e.cat, act:"toggleEv" });
+      items.push({ kind:"plan", id:e.id, em:e.time || "종일", none:!e.time, title:e.title });
     });
     st.todos.filter(function(x){ return !x.done; }).forEach(function(x){
-      items.push({ kind:"todo", id:x.id, em:"✅", title:x.title, cat:x.cat, act:"toggleTodo" });
+      items.push({ kind:"todo", id:x.id, em:catOf(x.cat).emoji, title:x.title });
     });
     var total = c.evLeft + c.todoLeft;
     items = items.slice(0, 6);
@@ -794,11 +797,10 @@ input[type=date]:focus,input[type=time]:focus{border-color:#D6B98E;box-shadow:0 
       return;
     }
     $("todayList").innerHTML = items.map(function(it){
-      var cat = catOf(it.cat);
       return '<div class="ev" data-kind="' + it.kind + '" data-id="' + it.id + '">' +
-        '<span class="tm em">' + esc(it.em) + '</span>' +
         '<div class="check" data-act="done" role="checkbox" aria-checked="false" tabindex="0"></div>' +
-        '<div class="et" data-act="go">' + (it.cat && it.cat !== "etc" ? cat.emoji + " " : "") + esc(it.title) + '</div>' +
+        '<span class="tm' + (it.kind === "todo" ? " em" : (it.none ? " none" : "")) + '">' + esc(it.em) + '</span>' +
+        '<div class="et" data-act="go">' + esc(it.title) + '</div>' +
       '</div>';
     }).join("");
   }
@@ -1093,7 +1095,7 @@ input[type=date]:focus,input[type=time]:focus{border-color:#D6B98E;box-shadow:0 
     $("statPlan").textContent = c.evLeft;
     $("statTodo").textContent = c.todoLeft;
     $("statDone").textContent = c.done;
-    $("sumMeta").textContent = "오늘 " + c.done + " / " + c.total;
+    $("sumMeta").textContent = "오늘 " + c.done + " / " + c.total + " 완료";
 
     var mv = st.motto.done ? 100 : (hasMotto ? 50 : 0);
     $("sumMottoBar").style.width = mv + "%";
@@ -1297,6 +1299,8 @@ input[type=date]:focus,input[type=time]:focus{border-color:#D6B98E;box-shadow:0 
       var evBox = sheet.querySelector("#areaEv"), tdBox = sheet.querySelector("#areaTodo");
       if(evBox) evBox.innerHTML = l.ev;
       if(tdBox) tdBox.innerHTML = l.todo;
+      var sub = sheet.querySelector(".sheet-head p"), ap = partById(sheetMode.cat);
+      if(sub && ap) sub.textContent = ap.role + " · " + (l.todoN + l.evN) + "건 남음";
       renderTodos(); renderToday(); renderStatus(); renderLive();
       toast("할일로 추가했어요");
       if(inp) inp.focus();
