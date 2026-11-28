@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#F7F3EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>THOKIM 비서실 · 콜비 본부</title>
+<meta name="app-version" content="2">
+<title>THOKIM 비서실 · 일정 · 할일 · 오늘의 다짐</title>
+<!-- THOKIM 비서실 v2 (2026-11-28) · 일정관리 · 할일정리 · 오늘의 다짐 -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation;font-family:inherit}
@@ -44,11 +46,11 @@ header p{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
   border-radius:999px;padding:8px 13px;font-size:11.5px;font-weight:800;color:#3E7C60;box-shadow:0 2px 7px rgba(122,92,55,.07)}
 
 /* ---------- tabs ---------- */
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:0 0 13px;scrollbar-width:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 13px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;min-width:69px;border:1px solid var(--line);background:var(--card);border-radius:16px;
-  padding:9px 9px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:11px;
-  font-weight:700;color:#6B5540;letter-spacing:-.3px;box-shadow:0 2px 7px rgba(122,92,55,.06);cursor:pointer;
+.tab{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:16px;
+  padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:10.5px;
+  font-weight:700;color:#6B5540;letter-spacing:-.4px;box-shadow:0 2px 7px rgba(122,92,55,.06);cursor:pointer;
   transition:transform .16s,background .22s,color .22s,box-shadow .22s}
 .tab .ico{font-size:17px;line-height:1}
 .tab:active{transform:scale(.96)}
@@ -57,7 +59,7 @@ header p{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
 
 /* ---------- generic cards ---------- */
 .card{background:var(--card);border:1px solid rgba(235,224,206,.9);border-radius:22px;box-shadow:var(--shadow)}
-.hero{padding:16px 16px 17px;margin-bottom:11px}
+.hero{padding:16px 16px 15px;margin-bottom:11px}
 .pill-tag{display:inline-flex;align-items:center;gap:4px;background:var(--peach);color:#7A5730;font-size:11px;
   font-weight:800;padding:5px 10px;border-radius:999px;letter-spacing:-.2px}
 .hero h2{font-size:17.5px;font-weight:800;letter-spacing:-.6px;margin:10px 0 7px;line-height:1.36}
@@ -70,6 +72,7 @@ header p{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
   box-shadow:0 2px 7px rgba(122,92,55,.06);cursor:pointer;transition:transform .16s,background .2s,color .2s}
 .ctl:active{transform:scale(.97)}
 .ctl[aria-pressed="false"]{background:#F3EBDD;color:#9A8874}
+.ctl em{font-style:normal;font-weight:800;color:#8A6C48}
 .ctl .dot{width:8px;height:8px}
 
 /* ---------- map ---------- */
@@ -87,11 +90,11 @@ header p{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
 .badge.on{background:#FFF7E9;border-color:#C99C63;box-shadow:0 3px 12px rgba(160,110,50,.34)}
 body.motion .badge{animation:floaty 4.6s ease-in-out infinite;animation-delay:var(--d,0s)}
 @keyframes floaty{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-3.5px)}}
-.paused .badge{opacity:.5;filter:saturate(.35)}
+.paused .badge{opacity:.45;filter:saturate(.3)}
 .paused .map img{filter:saturate(.8) brightness(1.02)}
 .mapnote{font-size:11px;color:#A08A72;text-align:center;padding:9px 4px 11px;letter-spacing:-.25px;line-height:1.4}
 .foot{text-align:center;font-size:10.5px;color:#B9A995;margin-top:14px;letter-spacing:-.2px;line-height:1.5}
-@media (max-width:359px){.badge{font-size:9px;padding:4px 7px 4px 6px}.badge i{font-size:10px}}
+@media (max-width:359px){.badge{font-size:9px;padding:4px 7px 4px 6px}.badge i{font-size:10px}.tab{font-size:9.5px}}
 
 /* ---------- views ---------- */
 .view{display:none}
@@ -102,22 +105,70 @@ body.motion .badge{animation:floaty 4.6s ease-in-out infinite;animation-delay:va
 .sec-head h3{font-size:13.5px;font-weight:800;letter-spacing:-.4px}
 .sec-head .meta{margin-left:auto;font-size:10.5px;color:var(--ink3);font-weight:700;letter-spacing:-.2px}
 
-/* agenda */
-.meet-top{display:flex;align-items:center;gap:7px;margin:0 0 4px}
-.meet-top b{font-size:12.5px;letter-spacing:-.3px}
-.chip{font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;background:#EAF7F0;color:#2E9B6F;
-  letter-spacing:-.2px;white-space:nowrap}
-.chip.off{background:#F2EEE6;color:#A2937F}
-.chip.warm{background:#FBEEE0;color:#A9713C}
+/* ---------- 오늘의 다짐 ---------- */
+.motto-card{padding:14px 15px 13px;margin-bottom:11px;
+  background:linear-gradient(165deg,#FFFCF4 0%,#FDF4E4 100%);border-color:#EFDEC4}
+.motto-top{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.motto-date{margin-left:auto;font-size:10.5px;color:#A38F79;font-weight:700;letter-spacing:-.2px}
+.motto-in{border:0;background:transparent;padding:0;width:100%;font:inherit;font-size:16.5px;font-weight:800;
+  line-height:1.45;letter-spacing:-.55px;color:#3A2A1C;min-height:48px;resize:none;outline:none;
+  overflow:hidden;transition:color .2s}
+.motto-in::placeholder{color:#BCA994;font-weight:700;font-size:14px;letter-spacing:-.4px}
+.motto-in.done{color:#A0907C;text-decoration:line-through;text-decoration-thickness:1.5px}
+.motto-in:focus{color:#2F2116}
+.motto-foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.donebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #E4D3B8;background:#FFFDF7;color:#7A5730;
+  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.3px;border-radius:999px;padding:8px 12px 8px 8px;
+  cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
+.donebtn:active{transform:scale(.97)}
+.donebtn .ck{width:17px;height:17px;border-radius:50%;border:1.5px solid #DCC7A9;display:grid;place-items:center;
+  font-size:9px;color:transparent;background:#FFFDF7;transition:.18s;line-height:1}
+.donebtn.on{background:linear-gradient(160deg,#6FC39C,#35A97C);border-color:#35A97C;color:#fff;
+  box-shadow:0 5px 13px rgba(60,176,131,.28)}
+.donebtn.on .ck{background:#fff;border-color:#fff;color:#35A97C}
+.motto-foot .savetag{margin:0 0 0 auto}
+.savetag{font-size:10.5px;color:#9C8A76;display:flex;align-items:center;gap:4px;letter-spacing:-.2px}
+
+/* ---------- rows ---------- */
 .row{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-top:1px dashed #EFE6D6}
-#agendaList .row:first-child{border-top:0}
 .check{width:20px;height:20px;border-radius:7px;border:1.5px solid #D9C6AB;background:#FFFDF7;flex:0 0 auto;
   display:grid;place-items:center;font-size:11px;color:#fff;cursor:pointer;transition:.18s;margin-top:1px;line-height:1}
 .check.done{background:linear-gradient(160deg,#8B5C36,#6A4225);border-color:#6A4225}
-.row .txt{font-size:12.5px;line-height:1.5;letter-spacing:-.25px;flex:1;color:#453224;cursor:pointer}
-.row .txt.done{color:#B2A190;text-decoration:line-through}
-.x{border:0;background:transparent;color:#CFBCA6;font-size:12px;padding:2px 3px;cursor:pointer;line-height:1;font-family:inherit}
+.x{border:0;background:transparent;color:#CFBCA6;font-size:12px;padding:2px 3px;cursor:pointer;line-height:1;font-family:inherit;flex:0 0 auto}
 .x:active{color:#A08A72}
+.txt{font-size:12.5px;line-height:1.5;letter-spacing:-.25px;flex:1;color:#453224;cursor:pointer;word-break:break-word}
+.txt.done{color:#B2A190;text-decoration:line-through}
+
+/* schedule */
+.daygroup{padding-top:2px}
+.daysum{display:flex;align-items:center;gap:6px;padding:10px 0 3px;font-size:11.5px;font-weight:800;
+  color:#8E7A63;letter-spacing:-.2px}
+.daysum:first-child{padding-top:0}
+.daysum .wk{font-size:10px;font-weight:700;color:#B9A894}
+.daysum .meta{margin-left:auto;font-size:10px;font-weight:800;color:#B3A28E}
+.ev{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px dashed #EFE6D6}
+.ev .tm{flex:0 0 42px;font-size:11px;font-weight:800;color:#8A6C48;letter-spacing:-.2px}
+.ev .tm.none{color:#C9B9A5;font-weight:700}
+.ev .tm.em{font-size:13px}
+.ev.over .tm{color:#C27E4B}
+.ev .et{font-size:12.5px;line-height:1.45;letter-spacing:-.25px;color:#453224;flex:1;min-width:0;cursor:pointer;word-break:break-word}
+.ev .et.done{color:#B2A190;text-decoration:line-through}
+
+/* todo */
+.job{padding:11px 0;border-top:1px dashed #EFE6D6}
+#todoList .job:first-child{border-top:0;padding-top:2px}
+.job-top{display:flex;align-items:flex-start;gap:8px}
+.job-title{font-size:12.5px;font-weight:800;letter-spacing:-.35px;flex:1;line-height:1.4;word-break:break-word;cursor:pointer}
+.job-title.done{color:#B2A190;text-decoration:line-through}
+.job-part{font-size:9.5px;color:#A38F79;font-weight:700;margin-top:2px;letter-spacing:-.2px}
+.bar{height:7px;background:#F0E5D4;border-radius:99px;overflow:hidden;flex:1}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E3B77F,#C88A4E);transition:width .38s cubic-bezier(.3,.8,.3,1)}
+.bar>i.full{background:linear-gradient(90deg,#7FC5A4,#3CB083)}
+.job-bot{display:flex;align-items:center;gap:7px;margin-top:8px}
+.pct{font-size:10.5px;font-weight:800;color:#8A6C48;width:32px;text-align:right;flex:0 0 auto}
+.stp{width:23px;height:23px;border-radius:8px;border:1px solid var(--line);background:#FFFDF7;color:#7A5B3B;
+  font-size:13px;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;font-family:inherit}
+.stp:active{background:#F3EBDD}
 
 /* inputs */
 textarea,input[type=text]{width:100%;border:1px solid var(--line);background:#FFFEFA;border-radius:14px;
@@ -125,6 +176,11 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);background:#FF
   transition:border-color .2s,box-shadow .2s;resize:none;-webkit-appearance:none}
 textarea::placeholder,input::placeholder{color:#BFB0A0}
 textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px rgba(214,185,142,.16)}
+input[type=date],input[type=time]{border:1px solid var(--line);background:#FFFEFA;border-radius:12px;
+  padding:9px 10px;font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;color:#4A3626;outline:none;min-width:0}
+input[type=date]:focus,input[type=time]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px rgba(214,185,142,.16)}
+.addform{display:flex;gap:7px;margin-bottom:8px}
+.addform input{flex:1}
 .addrow{display:flex;gap:7px;margin-top:11px}
 .addrow input{flex:1}
 .btn{border:0;border-radius:12px;background:linear-gradient(160deg,#8B5C36,#6A4225);color:#FFF6E8;font:inherit;
@@ -133,30 +189,17 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
 .btn:active{transform:scale(.97)}
 .btn.sm{padding:0 14px;font-size:11.5px;border-radius:12px}
 .btn.ghost{background:#F5EDDF;color:#7A5B3B;box-shadow:none;border:1px solid var(--line)}
-.savetag{font-size:10.5px;color:#9C8A76;margin-top:8px;display:flex;align-items:center;gap:4px;letter-spacing:-.2px}
+.catrow{display:flex;gap:5px;overflow-x:auto;margin-top:9px;scrollbar-width:none;padding-bottom:1px}
+.catrow::-webkit-scrollbar{display:none}
+.catchip{flex:0 0 auto;border:1px solid var(--line);background:#FFFDF7;color:#8A7156;font:inherit;font-size:10.5px;
+  font-weight:800;letter-spacing:-.3px;border-radius:999px;padding:6px 10px;cursor:pointer;transition:.16s}
+.catchip.on{background:#F7EAD6;border-color:#DCC29A;color:#6A4225;box-shadow:0 2px 6px rgba(160,120,70,.14)}
 
-/* jobs */
-.job{padding:11px 0;border-top:1px dashed #EFE6D6}
-#jobList .job:first-child{border-top:0;padding-top:2px}
-.job-top{display:flex;align-items:center;gap:8px}
-.job-top .je{font-size:16px;line-height:1}
-.job-title{font-size:12.5px;font-weight:800;letter-spacing:-.35px;flex:1;line-height:1.35}
-.job-title.done{color:#B2A190;text-decoration:line-through}
-.job-part{font-size:9.5px;color:#A38F79;font-weight:700;margin-top:2px;letter-spacing:-.2px}
-.bar{height:7px;background:#F0E5D4;border-radius:99px;overflow:hidden;flex:1}
-.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E3B77F,#C88A4E);transition:width .38s cubic-bezier(.3,.8,.3,1)}
-.bar>i.full{background:linear-gradient(90deg,#7FC5A4,#3CB083)}
-.job-bot{display:flex;align-items:center;gap:8px;margin-top:8px}
-.pct{font-size:10.5px;font-weight:800;color:#8A6C48;width:32px;text-align:right;flex:0 0 auto}
-.stp{width:23px;height:23px;border-radius:8px;border:1px solid var(--line);background:#FFFDF7;color:#7A5B3B;
-  font-size:13px;font-weight:800;line-height:1;cursor:pointer;flex:0 0 auto;font-family:inherit}
-.stp:active{background:#F3EBDD}
-
-/* staff */
-.stats{display:flex;gap:8px;margin:2px 0 12px}
-.stat{flex:1;background:#FBF5E9;border:1px solid #F0E3CE;border-radius:15px;padding:10px 8px;text-align:center}
-.stat b{display:block;font-size:17px;font-weight:800;letter-spacing:-.6px;color:#6A4225;line-height:1.1}
-.stat span{font-size:10px;color:#A38F79;font-weight:700;letter-spacing:-.2px}
+/* staff / stats */
+.stats{display:flex;gap:7px;margin:11px 0 2px}
+.stat{flex:1;background:#FBF5E9;border:1px solid #F0E3CE;border-radius:15px;padding:10px 6px;text-align:center;min-width:0}
+.stat b{display:block;font-size:16px;font-weight:800;letter-spacing:-.6px;color:#6A4225;line-height:1.15}
+.stat span{font-size:9.5px;color:#A38F79;font-weight:700;letter-spacing:-.2px}
 .person{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #EFE6D6}
 .person:first-child{border-top:0}
 .avatar{width:38px;height:38px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;font-size:19px;
@@ -170,13 +213,26 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
   box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .22s}
 .switch.on{background:linear-gradient(160deg,#7FC5A4,#3CB083)}
 .switch.on::after{transform:translateX(18px)}
+.sumrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px dashed #EFE6D6}
+.sumrow:first-child{border-top:0}
+.sumrow .lb{flex:0 0 64px;font-size:12px;font-weight:800;letter-spacing:-.3px}
+.sumrow .vv{flex:0 0 44px;text-align:right;font-size:10.5px;font-weight:800;color:#8A6C48;letter-spacing:-.2px}
+.chip{font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;background:#EAF7F0;color:#2E9B6F;
+  letter-spacing:-.2px;white-space:nowrap;flex:0 0 auto}
+.chip.off{background:#F2EEE6;color:#A2937F}
+.chip.warm{background:#FBEEE0;color:#A9713C}
 
-/* memo */
+/* memo / history */
 .memo{position:relative;border-top:1px dashed #EFE6D6;padding:11px 26px 11px 0}
 #memoList .memo:first-child{border-top:0;padding-top:2px}
 .memo-t{font-size:9.5px;font-weight:800;color:#BCA894;letter-spacing:-.1px;margin-bottom:4px}
 .memo-b{font-size:12.5px;line-height:1.6;letter-spacing:-.25px;color:#453224;white-space:pre-wrap;word-break:break-word}
 .memo .x{position:absolute;right:0;top:10px;font-size:12px}
+.hist{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px dashed #EFE6D6}
+.hist:first-child{border-top:0;padding-top:2px}
+.hist .dt{flex:0 0 50px;font-size:10px;font-weight:800;color:#B09B85;padding-top:2px;letter-spacing:-.2px}
+.hist .ht{flex:1;min-width:0;font-size:12px;line-height:1.5;letter-spacing:-.25px;word-break:break-word}
+.hist .ht.done{color:#8FA695}
 .empty{text-align:center;font-size:12px;color:#B6A48F;line-height:1.8;padding:16px 6px 8px;letter-spacing:-.2px}
 
 /* ---------- bottom sheet ---------- */
@@ -199,23 +255,10 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
   font-size:12px;cursor:pointer;flex:0 0 auto;line-height:1;font-family:inherit}
 .sec-label{font-size:11px;font-weight:800;color:#8E7A63;margin:17px 0 7px;display:flex;align-items:center;gap:5px;letter-spacing:-.2px}
 .rep{display:flex;gap:8px;padding:6px 0;font-size:12px;line-height:1.55;color:#4A3626;letter-spacing:-.25px}
-.rep b{font-size:9.5px;color:#B09B85;font-weight:800;flex:0 0 36px;padding-top:3px;letter-spacing:-.1px}
-.progtop{display:flex;align-items:baseline;gap:5px;margin-bottom:7px}
-.progtop b{font-size:15px;font-weight:800;color:#7A4E2D;letter-spacing:-.5px}
-.progtop span{font-size:10px;color:#AC9984;font-weight:700}
-.progrow{display:flex;align-items:center;gap:8px}
-.progrow .bar{height:9px}
-.stp-wrap{display:flex;gap:5px;flex:0 0 auto}
-.note-actions{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
-.note-saved{background:#FBF3E6;border:1px dashed #E7D3B4;border-radius:13px;padding:10px 12px;font-size:11.5px;
-  color:#6A5236;line-height:1.6;margin-top:9px;letter-spacing:-.2px;white-space:pre-wrap;word-break:break-word;display:none}
-.note-saved.show{display:block}
-.note-saved em{display:block;font-style:normal;font-size:9.5px;color:#B59B7C;font-weight:800;margin-bottom:3px}
-.alertrow{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 13px;background:#FBF5E9;
-  border:1px solid #F0E3CE;border-radius:15px}
-.alertrow .al{flex:1}
-.alertrow b{display:block;font-size:12px;font-weight:800;letter-spacing:-.3px}
-.alertrow span{display:block;font-size:10.5px;color:#A38F79;margin-top:3px;letter-spacing:-.2px;line-height:1.4}
+.rep b{font-size:9.5px;color:#B09B85;font-weight:800;flex:0 0 42px;padding-top:3px;letter-spacing:-.1px}
+.rep span{word-break:break-word}
+.note-saved{background:#FBF3E6;border:1px dashed #E7D3B4;border-radius:13px;padding:11px 12px;font-size:12px;
+  color:#6A5236;line-height:1.65;margin-top:9px;letter-spacing:-.2px;white-space:pre-wrap;word-break:break-word}
 .roster{list-style:none}
 .roster li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #EFE6D6}
 .roster li:first-child{border-top:0}
@@ -252,31 +295,38 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
       <div class="emblem" aria-hidden="true">👑</div>
       <div class="head-txt">
         <h1>THOKIM 비서실</h1>
-        <p><i class="dot"></i>THOKIM님 전용 · 콜비 본부</p>
+        <p><i class="dot"></i><span id="headSub">일정 · 할일 · 오늘의 다짐</span></p>
       </div>
-      <div class="live"><i class="dot pulse"></i><span id="liveTxt">가동 중</span></div>
+      <div class="live"><i class="dot pulse"></i><span id="liveTxt">오늘 0 / 0</span></div>
     </header>
     <nav class="tabs" role="tablist" aria-label="비서실 메뉴">
-      <button class="tab active" role="tab" data-view="map" aria-selected="true"><span class="ico">🗺️</span>오피스 맵</button>
-      <button class="tab" role="tab" data-view="meeting" aria-selected="false"><span class="ico">💬</span>회의실</button>
-      <button class="tab" role="tab" data-view="work" aria-selected="false"><span class="ico">📋</span>작업실</button>
-      <button class="tab" role="tab" data-view="staff" aria-selected="false"><span class="ico">📊</span>비서현황</button>
-      <button class="tab" role="tab" data-view="memo" aria-selected="false"><span class="ico">📝</span>메모</button>
+      <button class="tab active" role="tab" data-view="map" aria-selected="true"><span class="ico">🗺️</span>오피스</button>
+      <button class="tab" role="tab" data-view="plan" aria-selected="false"><span class="ico">📅</span>일정</button>
+      <button class="tab" role="tab" data-view="todo" aria-selected="false"><span class="ico">✅</span>할일</button>
+      <button class="tab" role="tab" data-view="motto" aria-selected="false"><span class="ico">🎯</span>다짐·메모</button>
+      <button class="tab" role="tab" data-view="status" aria-selected="false"><span class="ico">📊</span>현황</button>
     </nav>
   </div>
 
   <!-- ================= 오피스 맵 ================= -->
   <section class="view active" id="view-map" role="tabpanel" aria-labelledby="tab-map">
-    <div class="hero card">
-      <span class="pill-tag">👑 THOKIM 비서실 본부</span>
-      <h2>대표님, 5개 파트가 대기 중이에요</h2>
-      <p>방이나 캐릭터를 눌러 보세요. 파트별 최근 보고와 진행 상황을 바로 볼 수 있어요.</p>
+    <div class="hero card motto-card">
+      <div class="motto-top">
+        <span class="pill-tag">🎯 오늘의 다짐</span>
+        <span class="motto-date" id="mottoDate">오늘</span>
+      </div>
+      <textarea id="mottoIn" class="motto-in" rows="2" maxlength="120" placeholder="오늘 하루의 다짐을 한 줄 적어 보세요"></textarea>
+      <div class="motto-foot">
+        <button class="donebtn" id="mottoDone" aria-pressed="false"><span class="ck">✓</span><span class="lbl">오늘 다짐 실천 완료</span></button>
+        <span class="savetag" id="mottoTag">자동 저장</span>
+      </div>
     </div>
 
     <div class="controls">
       <button class="ctl" id="motionBtn" aria-pressed="true"><span>✨</span><b>움직임 ON</b></button>
-      <button class="ctl" id="activeBtn" aria-pressed="true"><i class="dot"></i><b>5개 파트 가동</b></button>
-      <button class="ctl" id="rosterBtn"><span>👥</span><b>콜비 외 5파트</b></button>
+      <button class="ctl" id="planCtl"><span>📅</span><b>오늘 일정 <em id="ctlPlan">0</em></b></button>
+      <button class="ctl" id="todoCtl"><span>✅</span><b>남은 할일 <em id="ctlTodo">0</em></b></button>
+      <button class="ctl" id="weekCtl"><span>🏛️</span><b>주간 회고</b></button>
     </div>
 
     <div class="mapcard">
@@ -285,175 +335,260 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
              alt="따뜻한 나무 톤의 3D 아이소메트릭 오피스 — 왼쪽 유리 회의실, 가운데 왕관 쓴 마스코트의 지휘 데스크, 다섯 마리 동물 비서의 데스크, 오른쪽 아래 소파 라운지">
         <div class="badges" id="badges"></div>
       </div>
-      <p class="mapnote">캐릭터나 파트 배지를 탭하면 오늘 기준 진행 현황이 열려요</p>
+      <p class="mapnote">배지를 탭하면 오늘의 다짐·일정·할일로 바로 이어져요</p>
     </div>
-    <p class="foot">프로토타입 미리보기 · 화면의 수치와 보고 내용은 예시입니다</p>
+
+    <div class="card sec" style="margin-top:11px">
+      <div class="sec-head"><h3>📌 오늘 남은 것</h3><span class="meta" id="todayMeta">–</span></div>
+      <div id="todayList"></div>
+    </div>
+    <p class="foot">이 기기 브라우저에만 저장됩니다 · v2</p>
   </section>
 
-  <!-- ================= 회의실 ================= -->
-  <section class="view" id="view-meeting" role="tabpanel" aria-labelledby="tab-meeting">
+  <!-- ================= 일정 ================= -->
+  <section class="view" id="view-plan" role="tabpanel" aria-labelledby="tab-plan">
     <div class="hero card" style="padding-bottom:15px">
-      <span class="pill-tag">🏛️ 대회의실</span>
-      <h2>오늘 09:00, 파트장 회의</h2>
-      <p>안건을 체크하고 회의록을 적어 두면 자동으로 저장돼요.</p>
+      <span class="pill-tag">📅 일정관리</span>
+      <h2 id="planHero">오늘 일정 0개</h2>
+      <p>날짜와 시간을 정해 적어 두면 앱을 닫았다 열어도 그대로 남아 있어요.</p>
     </div>
 
     <div class="card sec">
-      <div class="sec-head"><h3>📋 안건</h3><span class="meta" id="agendaMeta">0 / 0 완료</span></div>
-      <div id="agendaList"></div>
-      <div class="addrow">
-        <input id="agendaIn" type="text" placeholder="새 안건을 적어 주세요" autocomplete="off">
-        <button class="btn sm" id="agendaAdd">추가</button>
+      <div class="sec-head"><h3>➕ 일정 추가</h3><span class="meta" id="planAddMeta">오늘</span></div>
+      <div class="addform">
+        <input type="date" id="planDate" aria-label="날짜">
+        <input type="time" id="planTime" aria-label="시간">
       </div>
-    </div>
-
-    <div class="card sec">
-      <div class="sec-head"><h3>🖊 회의록</h3><span class="meta" id="minutesTag">자동 저장</span></div>
-      <textarea id="minutes" rows="5" placeholder="회의에서 나온 결정과 할 일을 적어 두세요"></textarea>
-    </div>
-    <p class="foot">프로토타입 미리보기 · 적은 내용은 이 기기 브라우저에만 저장됩니다</p>
-  </section>
-
-  <!-- ================= 작업실 ================= -->
-  <section class="view" id="view-work" role="tabpanel" aria-labelledby="tab-work">
-    <div class="hero card" style="padding-bottom:15px">
-      <span class="pill-tag">📋 작업실</span>
-      <h2>진행 중인 작업 <span id="jobHeroCount">4</span>건</h2>
-      <p>막대를 조절해 진행률을 직접 업데이트할 수 있어요.</p>
-    </div>
-
-    <div class="card sec">
-      <div class="sec-head"><h3>🧰 작업 보드</h3><span class="meta" id="jobMeta">4건</span></div>
-      <div id="jobList"></div>
       <div class="addrow">
-        <input id="jobIn" type="text" placeholder="새 작업을 적어 주세요" autocomplete="off">
-        <button class="btn sm" id="jobAdd">추가</button>
+        <input id="planIn" type="text" placeholder="예) 카드 실적 확인" autocomplete="off" maxlength="80">
+        <button class="btn sm" id="planAdd">추가</button>
       </div>
+      <div class="catrow" id="planCats" aria-label="분야 선택"></div>
     </div>
-    <p class="foot">프로토타입 미리보기 · 작업 목록은 이 기기 브라우저에만 저장됩니다</p>
+
+    <div class="card sec">
+      <div class="sec-head"><h3>🗓 일정 목록</h3><span class="meta" id="planMeta">0개</span></div>
+      <div id="planList"></div>
+    </div>
+    <p class="foot">체크를 누르면 완료, ✕를 누르면 삭제돼요</p>
   </section>
 
-  <!-- ================= 비서현황 ================= -->
-  <section class="view" id="view-staff" role="tabpanel" aria-labelledby="tab-staff">
+  <!-- ================= 할일 ================= -->
+  <section class="view" id="view-todo" role="tabpanel" aria-labelledby="tab-todo">
     <div class="hero card" style="padding-bottom:15px">
-      <span class="pill-tag">📊 비서현황</span>
-      <h2 id="staffHero">지금 5개 파트가 움직이고 있어요</h2>
-      <p>스위치로 파트를 재우거나 깨울 수 있어요. 카드를 누르면 상세 보고가 열려요.</p>
+      <span class="pill-tag">✅ 할일정리</span>
+      <h2 id="todoHero">남은 할일 0개</h2>
+      <p>체크로 완료하고, −/+로 진행률을 조절할 수 있어요. 날짜가 없어도 되는 일은 여기에.</p>
       <div class="stats">
-        <div class="stat"><b id="statOn">5</b><span>가동 파트</span></div>
-        <div class="stat"><b id="statOff">0</b><span>대기 파트</span></div>
-        <div class="stat"><b id="statRep">0</b><span>최근 보고</span></div>
+        <div class="stat"><b id="statTodoLeft">0</b><span>남은 할일</span></div>
+        <div class="stat"><b id="statTodoDone">0</b><span>완료</span></div>
+        <div class="stat"><b id="statTodoAll">0</b><span>전체</span></div>
       </div>
     </div>
 
     <div class="card sec">
-      <div class="sec-head"><h3>👥 콜비 외 5파트</h3><span class="meta" id="staffMeta">6명 중 6명 가동</span></div>
-      <div id="staffList"></div>
+      <div class="sec-head"><h3>➕ 할일 추가</h3><span class="meta">엔터로도 추가</span></div>
+      <div class="addrow" style="margin-top:0">
+        <input id="todoIn" type="text" placeholder="예) 구글 포토 정리하기" autocomplete="off" maxlength="80">
+        <button class="btn sm" id="todoAdd">추가</button>
+      </div>
+      <div class="catrow" id="todoCats" aria-label="분야 선택"></div>
     </div>
 
     <div class="card sec">
-      <div class="sec-head"><h3>🏛 공용 공간</h3><span class="meta">2곳</span></div>
-      <div id="sharedList"></div>
+      <div class="sec-head"><h3>🧾 할일 목록</h3><span class="meta" id="todoMeta">0개</span></div>
+      <div id="todoList"></div>
     </div>
-    <p class="foot">프로토타입 미리보기 · 상태 변경은 이 기기에만 저장됩니다</p>
+    <p class="foot">할일은 이 기기 브라우저에만 저장됩니다</p>
   </section>
 
-  <!-- ================= 메모 ================= -->
-  <section class="view" id="view-memo" role="tabpanel" aria-labelledby="tab-memo">
-    <div class="hero card" style="padding-bottom:15px">
-      <span class="pill-tag">📝 메모</span>
-      <h2>대표님의 메모</h2>
-      <p>떠오른 생각을 바로 남겨 두세요. 앱을 닫아도 이 기기에 그대로 남아 있어요.</p>
+  <!-- ================= 다짐·메모 ================= -->
+  <section class="view" id="view-motto" role="tabpanel" aria-labelledby="tab-motto">
+    <div class="hero card motto-card">
+      <div class="motto-top">
+        <span class="pill-tag">🎯 오늘의 다짐</span>
+        <span class="motto-date" id="mottoDate2">오늘</span>
+      </div>
+      <textarea id="mottoIn2" class="motto-in" rows="2" maxlength="120" placeholder="오늘 하루의 다짐을 한 줄 적어 보세요"></textarea>
+      <div class="motto-foot">
+        <button class="donebtn" id="mottoDone2" aria-pressed="false"><span class="ck">✓</span><span class="lbl">오늘 다짐 실천 완료</span></button>
+        <span class="savetag" id="mottoTag2">자동 저장</span>
+      </div>
     </div>
 
     <div class="card sec">
-      <div class="sec-head"><h3>✏️ 새 메모</h3><span class="meta">이 기기에 저장</span></div>
-      <textarea id="memoIn" rows="3" placeholder="예) 금요일 오전에 카드 실적 확인하기"></textarea>
-      <div class="note-actions">
+      <div class="sec-head"><h3>🗂 지난 다짐</h3><span class="meta" id="histMeta">0일</span></div>
+      <div id="histList"></div>
+    </div>
+
+    <div class="card sec">
+      <div class="sec-head"><h3>✏️ 빠른 메모</h3><span class="meta">이 기기에 저장</span></div>
+      <textarea id="memoIn" rows="3" maxlength="500" placeholder="예) 금요일 오전에 카드 실적 확인하기"></textarea>
+      <div class="motto-foot">
         <button class="btn" id="memoAdd">메모 추가</button>
         <span class="savetag">버튼을 누르면 바로 저장돼요</span>
       </div>
     </div>
 
     <div class="card sec">
-      <div class="sec-head"><h3>🗂 저장된 메모</h3><span class="meta" id="memoCount">0개 · 최신순</span></div>
+      <div class="sec-head"><h3>🗃 저장된 메모</h3><span class="meta" id="memoCount">0개 · 최신순</span></div>
       <div id="memoList"></div>
     </div>
-    <p class="foot">프로토타입 미리보기 · 메모는 이 기기 브라우저에만 저장됩니다</p>
+    <p class="foot">다짐과 메모는 이 기기 브라우저에만 저장됩니다</p>
+  </section>
+
+  <!-- ================= 현황 ================= -->
+  <section class="view" id="view-status" role="tabpanel" aria-labelledby="tab-status">
+    <div class="hero card" style="padding-bottom:15px">
+      <span class="pill-tag">📊 비서현황</span>
+      <h2 id="statusHero">오늘의 진행 상황</h2>
+      <p>다짐·일정·할일을 한눈에 보고, 파트를 재우거나 깨울 수 있어요.</p>
+      <div class="stats">
+        <div class="stat"><b id="statMotto">–</b><span>오늘 다짐</span></div>
+        <div class="stat"><b id="statPlan">0</b><span>남은 일정</span></div>
+        <div class="stat"><b id="statTodo">0</b><span>남은 할일</span></div>
+        <div class="stat"><b id="statDone">0</b><span>완료</span></div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="sec-head"><h3>📈 오늘 진행률</h3><span class="meta" id="sumMeta">–</span></div>
+      <div class="sumrow">
+        <span class="lb">🎯 다짐</span>
+        <div class="bar"><i id="sumMottoBar" style="width:0%"></i></div>
+        <span class="vv" id="sumMottoVv">–</span>
+      </div>
+      <div class="sumrow">
+        <span class="lb">📅 일정</span>
+        <div class="bar"><i id="sumPlanBar" style="width:0%"></i></div>
+        <span class="vv" id="sumPlanVv">0 / 0</span>
+      </div>
+      <div class="sumrow">
+        <span class="lb">✅ 할일</span>
+        <div class="bar"><i id="sumTodoBar" style="width:0%"></i></div>
+        <span class="vv" id="sumTodoVv">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="sec-head"><h3>👥 파트</h3><span class="meta" id="staffMeta">–</span></div>
+      <div id="staffList"></div>
+      <div class="motto-foot" style="margin-top:12px">
+        <button class="btn ghost sm" id="allBtn" style="padding:9px 14px">전체 가동 / 대기</button>
+      </div>
+    </div>
+    <p class="foot">상태 변경은 이 기기에만 저장됩니다</p>
   </section>
 
 </div>
 
 <div class="backdrop" id="backdrop"></div>
-<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="파트 상세" aria-hidden="true"></aside>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세" aria-hidden="true"></aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   "use strict";
 
-  /* ---------------- data ---------------- */
-  var PARTS = [
-    { id:"command", emoji:"🎯", name:"지휘실", role:"콜비 본부 · 총괄 비서", who:"콜비", x:57, y:36, p:72,
-      reports:[["07:30","오늘 일정과 파트 현황 브리핑 준비 완료"],["어제","영어 스피킹 통화 피드백 정리"],["어제","대표님 지시 대기 2건 정리"]] },
-    { id:"board", emoji:"🏛️", name:"대회의실", role:"파트장 회의 · 의사결정", who:"콜비 + 5파트", x:16, y:52, p:40,
-      reports:[["09:00","오늘 파트장 회의 예정 (안건 4건)"],["어제","지난 회의록 1건 정리"],["어제","회의실 조명·음향 점검"]] },
-    { id:"research", emoji:"🚢", name:"선박·AI 연구", role:"리서치 · 자료 조사", who:"두두 (곰)", x:50.5, y:56.5, p:58,
-      reports:[["오늘","AI 동향 브리핑 3건 수집"],["어제","선박 프로젝트 문서 정리"],["11-29","다음 보고 예정"]] },
-    { id:"english", emoji:"🇺🇸", name:"영어 스피킹", role:"회화 연습 · 발음 코칭", who:"루나 (토끼)", x:33, y:34.5, p:35,
-      reports:[["11-26","첫 연습 통화 1분 31초 진행"],["11-26","가벼운 일상 대화(초·중급) 선택"],["대기","다음 통화 시간 조율 중"]] },
-    { id:"budget", emoji:"🛒", name:"가계부/카드실적", role:"지출 관리 · 실적 점검", who:"모모 (고양이)", x:80, y:52, p:64,
-      reports:[["오늘","이번 달 카드 실적 점검표 갱신"],["어제","결제 예정 2건 등록"],["대기","남은 실적 금액 확인 필요"]] },
-    { id:"home", emoji:"🧸", name:"가정/육아", role:"집안일 · 가족 일정", who:"몽이 (강아지)", x:26.5, y:62, p:47,
-      reports:[["오늘","주말 가족 일정 후보 3개 정리"],["어제","장보기 목록 정리"],["어제","알림 1건 확인"]] },
-    { id:"schedule", emoji:"📅", name:"일정스케줄", role:"캘린더 · 리마인더", who:"토토 (개구리)", x:58, y:72, p:53,
-      reports:[["오늘","이번 주 일정 5건 정리"],["오늘","캘린더 미연결 · 기기 일정만 반영"],["12-01","다음 일정 예정"]] },
-    { id:"lounge", emoji:"☕", name:"라운지", role:"휴식 · 잡담", who:"전 파트", x:80, y:68.5, p:100,
-      reports:[["오늘","커피 3잔 · 대화 12건"],["오늘","오늘의 추천: 캐모마일 티"],["이번 주","잡담 주제: 주말 날씨"]] }
-  ];
-  var CORE = ["command","research","english","budget","home","schedule"]; // 콜비 + 5파트
-  var SHARED = ["board","lounge"];
-  function partById(id){ for(var i=0;i<PARTS.length;i++){ if(PARTS[i].id===id) return PARTS[i]; } return null; }
+  /* ---------------- helpers ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function pad(n){ return (n<10?"0":"") + n; }
+  function dstr(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function todayStr(){ return dstr(new Date()); }
+  function parseD(s){ var p=String(s).split("-"); return new Date(+p[0], (+p[1]||1)-1, +p[2]||1); }
+  var WD = ["일","월","화","수","목","금","토"];
+  function dayLabel(s){
+    if(s === todayStr()) return "오늘";
+    var d = parseD(s), n = parseD(todayStr());
+    var diff = Math.round((d - n) / 86400000);
+    if(diff === 1) return "내일";
+    if(diff === -1) return "어제";
+    return (d.getMonth()+1) + "월 " + d.getDate() + "일 " + WD[d.getDay()] + "요일";
+  }
+  function shortLabel(s){ var d = parseD(s); return (d.getMonth()+1) + "/" + d.getDate() + "(" + WD[d.getDay()] + ")"; }
+  function nowHM(){ var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function stamp(d){ d = d || new Date(); return (d.getMonth()+1) + "월 " + d.getDate() + "일 " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*900+100).toString(36); }
+  function autosize(el){
+    if(!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(180, Math.max(46, el.scrollHeight)) + "px";
+  }
 
-  var AGENDA_DEFAULT = [
-    { id:"a1", text:"구글 포토 정리 1차 범위 정하기", done:true },
-    { id:"a2", text:"카드 실적 남은 금액 확인", done:false },
-    { id:"a3", text:"영어 스피킹 다음 통화 시간 정하기", done:false },
-    { id:"a4", text:"주말 가족 일정 확정", done:false }
+  /* ---------------- data ---------------- */
+  var KEY = "thokim.office.v2";
+  var CATS = [
+    { id:"etc",     emoji:"📌", name:"일반" },
+    { id:"english", emoji:"🇺🇸", name:"영어" },
+    { id:"home",    emoji:"🧸", name:"가정" },
+    { id:"card",    emoji:"💳", name:"카드" }
   ];
-  var JOBS_DEFAULT = [
-    { id:"j1", e:"📸", t:"구글 포토 정리 1차", p:"가정/육아", v:35 },
-    { id:"j2", e:"💳", t:"카드 실적 남은 금액 확인", p:"가계부/카드실적", v:60 },
-    { id:"j3", e:"🗣️", t:"영어 스피킹 다음 통화 준비", p:"영어 스피킹", v:80 },
-    { id:"j4", e:"🧹", t:"안 쓰는 사이트 탈퇴 정리", p:"일정스케줄", v:20 }
+  function catOf(id){ for(var i=0;i<CATS.length;i++){ if(CATS[i].id === id) return CATS[i]; } return CATS[0]; }
+
+  var PARTS = [
+    { id:"motto",   emoji:"🎯", name:"오늘의 다짐", role:"하루 한 줄 · 실천 체크" },
+    { id:"plan",    emoji:"📅", name:"일정관리",   role:"날짜·시간 일정" },
+    { id:"todo",    emoji:"✅", name:"할일정리",   role:"진행률 · 완료" },
+    { id:"english", emoji:"🇺🇸", name:"영어 스피킹", role:"회화 연습 · 발음 코칭", cat:"english" },
+    { id:"home",    emoji:"🧸", name:"가정·육아",   role:"집안일 · 가족 일정",   cat:"home" },
+    { id:"card",    emoji:"💳", name:"카드실적",   role:"지출 관리 · 실적 점검", cat:"card" }
+  ];
+  function partById(id){ for(var i=0;i<PARTS.length;i++){ if(PARTS[i].id === id) return PARTS[i]; } return null; }
+
+  var BADGES = [
+    { id:"motto",   emoji:"🎯",  label:"지휘실",    x:57,   y:36,   act:"motto" },
+    { id:"week",    emoji:"🏛️", label:"주간 회고",  x:16,   y:52,   act:"week" },
+    { id:"todo",    emoji:"✅",  label:"할일정리",  x:50.5, y:56.5, act:"todo" },
+    { id:"english", emoji:"🇺🇸", label:"영어 스피킹", x:33,  y:34.5, act:"area" },
+    { id:"home",    emoji:"🧸",  label:"가정·육아",  x:26.5, y:62,   act:"area" },
+    { id:"card",    emoji:"💳",  label:"카드실적",  x:80,   y:52,   act:"area" },
+    { id:"plan",    emoji:"📅",  label:"일정관리",  x:58,   y:72,   act:"plan" },
+    { id:"lounge",  emoji:"☕",  label:"라운지",    x:80,   y:68.5, act:"lounge" }
+  ];
+
+  var TIPS = [
+    "어깨를 한 번 내리고, 숨을 세 번 크게 쉬어 보세요. 30초면 충분해요.",
+    "따뜻한 차 한 잔 어떠세요? 오늘은 캐모마일을 추천해요 ☕",
+    "창밖을 20초만 바라보면 눈이 한결 편해져요.",
+    "일어나서 기지개 한 번, 물 한 모금. 오늘도 잘하고 계세요."
+  ];
+
+  var SEED_TODOS = [
+    { title:"카드 실적 남은 금액 확인", cat:"card" },
+    { title:"영어 스피킹 연습 10분",   cat:"english" },
+    { title:"구글 포토 정리 1차",      cat:"home" }
   ];
 
   /* ---------------- state ---------------- */
-  var KEY = "thokim.office.v1";
-  var DEFAULTS = { motion:true, active:true, alerts:{}, notes:{}, progress:{}, staff:{}, agenda:null, minutes:"", memos:[], jobs:null };
-  var st;
-  try { st = JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch(e){ st = {}; }
-  for(var k in DEFAULTS){ if(!(k in st)) st[k] = DEFAULTS[k]; }
+  var fresh = false, raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ raw = null; }
+  var st = (raw && typeof raw === "object") ? raw : {};
+  if(!raw) fresh = true;
+
+  if(typeof st.motion !== "boolean") st.motion = true;
+  if(typeof st.active !== "boolean") st.active = true;
+  if(!st.motto || typeof st.motto !== "object") st.motto = { date: todayStr(), text:"", done:false, doneAt:0 };
+  if(!Array.isArray(st.mottoHistory)) st.mottoHistory = [];
+  if(!Array.isArray(st.events)) st.events = [];
+  if(!Array.isArray(st.todos)) st.todos = [];
   if(!Array.isArray(st.memos)) st.memos = [];
-  if(!Array.isArray(st.agenda) || !st.agenda.length) st.agenda = AGENDA_DEFAULT.map(function(a){ return {id:a.id, text:a.text, done:a.done}; });
-  if(!Array.isArray(st.jobs) || !st.jobs.length) st.jobs = JOBS_DEFAULT.map(function(j){ return {id:j.id, e:j.e, t:j.t, p:j.p, v:j.v}; });
-  if(typeof st.alerts !== "object" || st.alerts === null) st.alerts = {};
-  if(typeof st.notes !== "object" || st.notes === null) st.notes = {};
-  if(typeof st.progress !== "object" || st.progress === null) st.progress = {};
-  if(typeof st.staff !== "object" || st.staff === null) st.staff = {};
+  if(!st.staff || typeof st.staff !== "object") st.staff = {};
+
+  if(fresh){
+    st.todos = SEED_TODOS.map(function(t){
+      return { id: uid("t"), title: t.title, cat: t.cat, done:false, v:0, created: Date.now() };
+    });
+  }
 
   function save(){
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){ toast("저장 공간을 쓸 수 없어요"); }
+    try { localStorage.setItem(KEY, JSON.stringify(st)); }
+    catch(e){ toast("저장 공간을 쓸 수 없어요"); }
   }
   function isOn(id){ return st.active && st.staff[id] !== false; }
-  function progOf(p){ return (typeof st.progress[p.id] === "number") ? st.progress[p.id] : p.p; }
-  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
-  function pad(n){ return (n<10?"0":"") + n; }
-  function nowHM(){ var d=new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
-  function stamp(d){ d = d || new Date(); return (d.getMonth()+1) + "월 " + d.getDate() + "일 " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 
   /* ---------------- toast ---------------- */
-  var toastEl = document.getElementById("toast"), toastTimer = null;
+  var toastEl = $("toast"), toastTimer = null;
   function toast(msg){
     toastEl.textContent = msg;
     toastEl.classList.add("show");
@@ -473,77 +608,562 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
       v.classList.toggle("active", v.id === "view-" + name);
     });
     try { window.scrollTo({ top:0, behavior:"smooth" }); } catch(e){ window.scrollTo(0,0); }
+    mottoInputs.forEach(autosize);
   }
   tabs.forEach(function(t){ t.addEventListener("click", function(){ showView(t.dataset.view); }); });
 
+  /* ---------------- counts ---------------- */
+  function counts(){
+    var t = todayStr();
+    var todayEv = st.events.filter(function(e){ return e.date === t; });
+    var evDone = todayEv.filter(function(e){ return e.done; }).length;
+    var todoDone = st.todos.filter(function(x){ return x.done; }).length;
+    return {
+      todayEv: todayEv, evDone: evDone, evLeft: todayEv.length - evDone,
+      todoAll: st.todos.length, todoDone: todoDone, todoLeft: st.todos.length - todoDone,
+      total: todayEv.length + st.todos.length, done: evDone + todoDone
+    };
+  }
+
+  /* ---------------- 오늘의 다짐 ---------------- */
+  var mottoInputs = [ $("mottoIn"), $("mottoIn2") ].filter(Boolean);
+  var mottoTimer = null;
+
+  function mottoDateLabel(){
+    var d = new Date();
+    return (d.getMonth()+1) + "월 " + d.getDate() + "일 " + WD[d.getDay()] + "요일";
+  }
+
+  function syncMottoUI(){
+    var txt = st.motto.text || "";
+    mottoInputs.forEach(function(el){
+      if(el.value !== txt) el.value = txt;
+      el.classList.toggle("done", !!st.motto.done);
+      autosize(el);
+    });
+    [ $("mottoDone"), $("mottoDone2") ].forEach(function(b){
+      if(!b) return;
+      b.classList.toggle("on", !!st.motto.done);
+      b.setAttribute("aria-pressed", st.motto.done ? "true" : "false");
+      var lbl = b.querySelector(".lbl");
+      if(lbl) lbl.textContent = st.motto.done ? "실천 완료했어요" : "오늘 다짐 실천 완료";
+    });
+    var dl = mottoDateLabel();
+    if($("mottoDate")) $("mottoDate").textContent = dl;
+    if($("mottoDate2")) $("mottoDate2").textContent = dl;
+  }
+
+  function onMottoInput(el){
+    st.motto.date = todayStr();
+    st.motto.text = el.value;
+    mottoInputs.forEach(function(o){ if(o !== el && o.value !== el.value) o.value = el.value; });
+    autosize(el);
+    ["mottoTag","mottoTag2"].forEach(function(id){ var t=$(id); if(t) t.textContent = "저장 중…"; });
+    clearTimeout(mottoTimer);
+    mottoTimer = setTimeout(function(){
+      save();
+      ["mottoTag","mottoTag2"].forEach(function(id){ var t=$(id); if(t) t.textContent = "저장됨 · " + nowHM(); });
+      renderStatus();
+      renderLive();
+    }, 500);
+  }
+
+  function toggleMottoDone(){
+    if(!st.motto.done && !(st.motto.text || "").trim()){
+      toast("먼저 오늘의 다짐을 적어 주세요");
+      showView("map");
+      setTimeout(function(){ try { mottoInputs[0].focus(); } catch(e){} }, 120);
+      return;
+    }
+    var on = !st.motto.done;
+    st.motto.done = on;
+    st.motto.doneAt = on ? Date.now() : 0;
+    st.motto.date = todayStr();
+    save();
+    syncMottoUI();
+    renderStatus();
+    renderLive();
+    toast(on ? "오늘 다짐 실천 완료! 🎉" : "다짐 체크를 풀었어요");
+  }
+
+  mottoInputs.forEach(function(el){
+    el.addEventListener("input", function(){ onMottoInput(el); });
+    el.addEventListener("blur", function(){ if(st.motto.text !== el.value){ onMottoInput(el); } });
+  });
+  [ $("mottoDone"), $("mottoDone2") ].forEach(function(b){
+    if(b) b.addEventListener("click", toggleMottoDone);
+  });
+
+  /* 하루가 지나면 어제 다짐을 기록으로 옮기고 오늘은 비워 둡니다 */
+  function rollMotto(){
+    var t = todayStr();
+    if(st.motto.date !== t){
+      var txt = (st.motto.text || "").trim();
+      if(txt){
+        st.mottoHistory = st.mottoHistory.filter(function(h){ return h.date !== st.motto.date; });
+        st.mottoHistory.unshift({ date: st.motto.date || t, text: txt, done: !!st.motto.done });
+        if(st.mottoHistory.length > 60) st.mottoHistory = st.mottoHistory.slice(0, 60);
+      }
+      st.motto = { date:t, text:"", done:false, doneAt:0 };
+      save();
+    }
+  }
+
   /* ---------------- map badges ---------------- */
-  var badgesEl = document.getElementById("badges");
-  PARTS.forEach(function(p, i){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "badge";
-    b.dataset.part = p.id;
-    b.style.left = p.x + "%";
-    b.style.top = p.y + "%";
-    b.style.setProperty("--d", (i * 0.32).toFixed(2) + "s");
-    b.setAttribute("aria-label", p.name + " 상세 보기");
-    b.innerHTML = "<i>" + p.emoji + "</i>" + esc(p.name);
-    b.addEventListener("click", function(){ openPart(p.id); });
-    badgesEl.appendChild(b);
+  var badgesEl = $("badges");
+  BADGES.forEach(function(b, i){
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "badge";
+    el.dataset.part = b.id;
+    el.style.left = b.x + "%";
+    el.style.top = b.y + "%";
+    el.style.setProperty("--d", (i * 0.32).toFixed(2) + "s");
+    el.setAttribute("aria-label", b.label);
+    el.innerHTML = "<i>" + b.emoji + "</i>" + esc(b.label);
+    el.addEventListener("click", function(){ onBadge(b); });
+    badgesEl.appendChild(el);
   });
 
   function syncBadges(){
-    Array.prototype.forEach.call(badgesEl.children, function(b){
-      var p = partById(b.dataset.part);
-      b.classList.toggle("on", !!p && isOn(p.id));
+    Array.prototype.forEach.call(badgesEl.children, function(el){
+      var id = el.dataset.part;
+      var part = partById(id);
+      el.classList.toggle("on", part ? isOn(id) : !!st.active);
     });
   }
 
-  /* ---------------- motion / active controls ---------------- */
-  var motionBtn = document.getElementById("motionBtn");
-  var activeBtn = document.getElementById("activeBtn");
-  var liveTxt = document.getElementById("liveTxt");
+  function onBadge(b){
+    if(b.act === "motto"){
+      showView("map");
+      try { window.scrollTo({ top:0, behavior:"smooth" }); } catch(e){ window.scrollTo(0,0); }
+      setTimeout(function(){ try { mottoInputs[0].focus(); } catch(e){} }, 180);
+      return;
+    }
+    if(b.act === "plan"){ showView("plan"); return; }
+    if(b.act === "todo"){ showView("todo"); return; }
+    if(b.act === "week"){ openWeek(); return; }
+    if(b.act === "area"){ openArea(b.id); return; }
+    if(b.act === "lounge"){ openLounge(); return; }
+  }
+
+  /* ---------------- motion / 전체 가동 ---------------- */
+  var motionBtn = $("motionBtn"), liveTxt = $("liveTxt");
 
   function syncControls(){
     document.body.classList.toggle("motion", !!st.motion);
     motionBtn.setAttribute("aria-pressed", st.motion ? "true" : "false");
     motionBtn.querySelector("b").textContent = st.motion ? "움직임 ON" : "움직임 OFF";
     motionBtn.querySelector("span").textContent = st.motion ? "✨" : "💤";
-
-    activeBtn.setAttribute("aria-pressed", st.active ? "true" : "false");
-    activeBtn.querySelector("b").textContent = st.active ? "5개 파트 가동" : "전체 대기 중";
-    activeBtn.querySelector(".dot").style.background = st.active ? "var(--green)" : "#C6B6A2";
-
     document.body.classList.toggle("paused", !st.active);
-    liveTxt.textContent = st.active ? "가동 중" : "일시 정지";
-
-    var on = CORE.filter(function(id){ return isOn(id); }).length;
-    var hero = document.querySelector("#view-map .hero h2");
-    if(st.active){
-      hero.textContent = on === CORE.length ? "대표님, 5개 파트가 대기 중이에요"
-                        : "대표님, " + Math.max(0, on-1) + "개 파트가 깨어 있어요";
-    } else {
-      hero.textContent = "모든 파트가 잠시 쉬고 있어요";
-    }
     syncBadges();
-    renderStaff();
-    renderStats();
+    var meta = $("staffMeta");
+    if(meta){
+      var on = PARTS.filter(function(p){ return st.staff[p.id] !== false; }).length;
+      meta.textContent = st.active ? (PARTS.length + "개 중 " + on + "개 가동") : "전체 대기 중";
+    }
   }
 
   motionBtn.addEventListener("click", function(){
     st.motion = !st.motion; save(); syncControls();
     toast(st.motion ? "맵이 부드럽게 움직여요" : "움직임을 멈췄어요");
   });
-  activeBtn.addEventListener("click", function(){
-    st.active = !st.active; save(); syncControls();
-    toast(st.active ? "5개 파트를 다시 깨웠어요" : "모든 파트를 잠시 재웠어요");
+
+  /* ---------------- 오늘 남은 것 ---------------- */
+  function overdue(e){
+    if(e.done) return false;
+    var t = todayStr();
+    if(e.date < t) return true;
+    if(e.date === t && e.time && e.time < nowHM()) return true;
+    return false;
+  }
+
+  function renderToday(){
+    var c = counts(), items = [];
+    c.todayEv.filter(function(e){ return !e.done; }).forEach(function(e){
+      items.push({ kind:"plan", id:e.id, em:e.time || "📅", title:e.title, cat:e.cat, act:"toggleEv" });
+    });
+    st.todos.filter(function(x){ return !x.done; }).forEach(function(x){
+      items.push({ kind:"todo", id:x.id, em:"✅", title:x.title, cat:x.cat, act:"toggleTodo" });
+    });
+    var total = c.evLeft + c.todoLeft;
+    items = items.slice(0, 6);
+    $("todayMeta").textContent = total ? ("남은 " + total + "개") : "모두 끝났어요";
+    if(!items.length){
+      $("todayList").innerHTML = '<div class="empty">오늘 남은 일정과 할일이 없어요.<br>여유로운 하루네요 ☕</div>';
+      return;
+    }
+    $("todayList").innerHTML = items.map(function(it){
+      var cat = catOf(it.cat);
+      return '<div class="ev" data-kind="' + it.kind + '" data-id="' + it.id + '">' +
+        '<span class="tm em">' + esc(it.em) + '</span>' +
+        '<div class="check" data-act="done" role="checkbox" aria-checked="false" tabindex="0"></div>' +
+        '<div class="et" data-act="go">' + (it.cat && it.cat !== "etc" ? cat.emoji + " " : "") + esc(it.title) + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  $("todayList").addEventListener("click", function(e){
+    var row = e.target.closest("[data-kind]");
+    if(!row) return;
+    var t = e.target.closest("[data-act]");
+    var act = t ? t.dataset.act : "";
+    if(act === "done"){
+      if(row.dataset.kind === "plan") setEventDone(row.dataset.id, true);
+      else setTodoDone(row.dataset.id, true);
+      return;
+    }
+    showView(row.dataset.kind === "plan" ? "plan" : "todo");
   });
-  document.getElementById("rosterBtn").addEventListener("click", openRoster);
+  $("todayList").addEventListener("keydown", function(e){
+    if((e.key === " " || e.key === "Enter") && e.target.classList.contains("check")){ e.preventDefault(); e.target.click(); }
+  });
+
+  /* ---------------- 일정 ---------------- */
+  var planDate = $("planDate"), planTime = $("planTime"), planIn = $("planIn");
+  var planCat = "etc", todoCat = "etc";
+
+  function buildCats(el, get, set){
+    el.innerHTML = CATS.map(function(c){
+      return '<button class="catchip" data-cat="' + c.id + '">' + c.emoji + " " + c.name + '</button>';
+    }).join("");
+    function paint(){
+      Array.prototype.forEach.call(el.children, function(x){
+        x.classList.toggle("on", x.dataset.cat === get());
+      });
+    }
+    el.addEventListener("click", function(e){
+      var b = e.target.closest("[data-cat]");
+      if(!b) return;
+      set(b.dataset.cat);
+      paint();
+    });
+    paint();
+    return paint;
+  }
+  buildCats($("planCats"), function(){ return planCat; }, function(v){ planCat = v; });
+  buildCats($("todoCats"), function(){ return todoCat; }, function(v){ todoCat = v; });
+
+  function cmpEv(a, b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    var at = a.time || "99:99", bt = b.time || "99:99";
+    if(at !== bt) return at < bt ? -1 : 1;
+    return (a.created||0) - (b.created||0);
+  }
+
+  function evRow(e){
+    var cat = catOf(e.cat);
+    return '<div class="ev' + (overdue(e) ? " over" : "") + '" data-ev="' + e.id + '">' +
+      '<div class="check' + (e.done ? " done" : "") + '" data-act="toggle" role="checkbox" aria-checked="' + (e.done?"true":"false") + '" tabindex="0">' + (e.done ? "✓" : "") + '</div>' +
+      '<span class="tm' + (e.time ? "" : " none") + '">' + (e.time ? esc(e.time) : "--:--") + '</span>' +
+      '<div class="et' + (e.done ? " done" : "") + '" data-act="toggle">' + (e.cat && e.cat !== "etc" ? cat.emoji + " " : "") + esc(e.title) + '</div>' +
+      '<button class="x" data-act="del" aria-label="일정 삭제">✕</button>' +
+    '</div>';
+  }
+
+  function renderPlan(){
+    var t = todayStr();
+    var evs = st.events.slice().sort(cmpEv);
+    var todayN = 0, todayDone = 0;
+    st.events.forEach(function(e){ if(e.date === t){ todayN++; if(e.done) todayDone++; } });
+
+    $("planHero").textContent = todayN ? ("오늘 일정 " + todayN + "개 · " + todayDone + "개 완료") : "오늘은 잡힌 일정이 없어요";
+    $("planMeta").textContent = st.events.length + "개";
+
+    if(!evs.length || st.events.length === 0){
+      $("planList").innerHTML = '<div class="empty">아직 일정이 없어요.<br>위에서 날짜·시간과 함께 추가해 보세요.</div>';
+      return;
+    }
+    var html = "", last = "";
+    for(var i=0;i<evs.length;i++){
+      var e = evs[i];
+      if(e.date !== last){
+        if(last) html += "</div>";
+        var same = st.events.filter(function(x){ return x.date === e.date; });
+        var dn = same.filter(function(x){ return x.done; }).length;
+        html += '<div class="daygroup"><div class="daysum"><span>' + esc(dayLabel(e.date)) + '</span>' +
+                '<span class="wk">' + shortLabel(e.date) + '</span>' +
+                '<span class="meta">' + dn + " / " + same.length + '</span></div>';
+        last = e.date;
+      }
+      html += evRow(e);
+    }
+    if(last) html += "</div>";
+    $("planList").innerHTML = html;
+  }
+
+  $("planList").addEventListener("click", function(e){
+    var t = e.target.closest("[data-act]");
+    if(!t) return;
+    var row = e.target.closest("[data-ev]");
+    if(!row) return;
+    var ev = st.events.filter(function(x){ return x.id === row.dataset.ev; })[0];
+    if(!ev) return;
+    if(t.dataset.act === "toggle"){ ev.done = !ev.done; ev.doneAt = ev.done ? Date.now() : 0; save(); renderPlan(); renderToday(); renderStatus(); renderLive(); if(ev.done) toast("일정을 완료했어요"); }
+    if(t.dataset.act === "del"){
+      st.events = st.events.filter(function(x){ return x.id !== ev.id; });
+      save(); renderPlan(); renderToday(); renderStatus(); renderLive(); toast("일정을 지웠어요");
+    }
+  });
+  $("planList").addEventListener("keydown", function(e){
+    if((e.key === " " || e.key === "Enter") && e.target.classList.contains("check")){ e.preventDefault(); e.target.click(); }
+  });
+
+  function addEvent(){
+    var title = planIn.value.trim();
+    if(!title){ planIn.focus(); return; }
+    var date = planDate.value || todayStr();
+    var time = planTime.value || "";
+    st.events.push({ id: uid("e"), date: date, time: time, title: title, done:false, cat: planCat, created: Date.now() });
+    planIn.value = "";
+    planTime.value = "";
+    save();
+    renderPlan(); renderToday(); renderStatus(); renderLive();
+    toast(date === todayStr() ? "오늘 일정에 추가했어요" : shortLabel(date) + " 일정에 추가했어요");
+    planIn.focus();
+  }
+  $("planAdd").addEventListener("click", addEvent);
+  planIn.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addEvent(); } });
+
+  function setEventDone(id, on){
+    var ev = st.events.filter(function(x){ return x.id === id; })[0];
+    if(!ev) return;
+    ev.done = on; ev.doneAt = on ? Date.now() : 0;
+    save(); renderPlan(); renderToday(); renderStatus(); renderLive();
+    if(on) toast("일정을 완료했어요");
+  }
+
+  /* ---------------- 할일 ---------------- */
+  function cmpTodo(a, b){
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    return (b.created||0) - (a.created||0);
+  }
+
+  function renderTodos(){
+    var list = st.todos.slice().sort(cmpTodo);
+    var done = st.todos.filter(function(x){ return x.done; }).length;
+    var left = st.todos.length - done;
+
+    $("statTodoLeft").textContent = left;
+    $("statTodoDone").textContent = done;
+    $("statTodoAll").textContent = st.todos.length;
+    $("todoMeta").textContent = st.todos.length + "개 · " + done + " 완료";
+    $("todoHero").textContent = left ? ("남은 할일 " + left + "개") : "할일을 모두 끝냈어요";
+
+    if(!list.length){
+      $("todoList").innerHTML = '<div class="empty">아직 할일이 없어요.<br>위에서 추가해 보세요.</div>';
+      return;
+    }
+    $("todoList").innerHTML = list.map(function(x){
+      var v = Math.max(0, Math.min(100, x.done ? 100 : (x.v || 0)));
+      var cat = catOf(x.cat);
+      return '<div class="job" data-todo="' + x.id + '">' +
+        '<div class="job-top">' +
+          '<div class="check' + (x.done ? " done" : "") + '" data-act="toggle" role="checkbox" aria-checked="' + (x.done?"true":"false") + '" tabindex="0">' + (x.done ? "✓" : "") + '</div>' +
+          '<div style="flex:1;min-width:0">' +
+            '<div class="job-title' + (x.done ? " done" : "") + '" data-act="toggle">' + esc(x.title) + '</div>' +
+            '<div class="job-part">' + cat.emoji + " " + esc(cat.name) + (x.done ? " · 완료" : "") + '</div>' +
+          '</div>' +
+          '<button class="x" data-act="del" aria-label="할일 삭제">✕</button>' +
+        '</div>' +
+        '<div class="job-bot">' +
+          '<button class="stp" data-act="minus" aria-label="진행률 줄이기">−</button>' +
+          '<div class="bar"><i class="' + (v >= 100 ? "full" : "") + '" style="width:' + v + '%"></i></div>' +
+          '<button class="stp" data-act="plus" aria-label="진행률 늘리기">+</button>' +
+          '<span class="pct">' + v + '%</span>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  $("todoList").addEventListener("click", function(e){
+    var t = e.target.closest("[data-act]");
+    if(!t) return;
+    var row = e.target.closest("[data-todo]");
+    if(!row) return;
+    var it = st.todos.filter(function(x){ return x.id === row.dataset.todo; })[0];
+    if(!it) return;
+    var act = t.dataset.act;
+    if(act === "toggle"){
+      it.done = !it.done;
+      it.v = it.done ? 100 : 0;
+      it.doneAt = it.done ? Date.now() : 0;
+      save(); renderTodos(); renderToday(); renderStatus(); renderLive();
+      if(it.done) toast("할일을 완료했어요 🎉");
+      return;
+    }
+    if(act === "plus" || act === "minus"){
+      var v = (it.v || 0) + (act === "plus" ? 25 : -25);
+      v = Math.max(0, Math.min(100, v));
+      it.v = v;
+      it.done = v >= 100;
+      it.doneAt = it.done ? (it.doneAt || Date.now()) : 0;
+      save(); renderTodos(); renderToday(); renderStatus(); renderLive();
+      if(it.done) toast("할일을 완료했어요 🎉");
+      return;
+    }
+    if(act === "del"){
+      st.todos = st.todos.filter(function(x){ return x.id !== it.id; });
+      save(); renderTodos(); renderToday(); renderStatus(); renderLive(); toast("할일을 지웠어요");
+    }
+  });
+  $("todoList").addEventListener("keydown", function(e){
+    if((e.key === " " || e.key === "Enter") && e.target.classList.contains("check")){ e.preventDefault(); e.target.click(); }
+  });
+
+  function addTodo(){
+    var v = $("todoIn").value.trim();
+    if(!v){ $("todoIn").focus(); return; }
+    st.todos.push({ id: uid("t"), title: v, cat: todoCat, done:false, v:0, created: Date.now() });
+    $("todoIn").value = "";
+    save(); renderTodos(); renderToday(); renderStatus(); renderLive();
+    toast("할일을 추가했어요");
+    $("todoIn").focus();
+  }
+  $("todoAdd").addEventListener("click", addTodo);
+  $("todoIn").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); addTodo(); } });
+
+  function setTodoDone(id, on){
+    var it = st.todos.filter(function(x){ return x.id === id; })[0];
+    if(!it) return;
+    it.done = on; it.v = on ? 100 : 0; it.doneAt = on ? Date.now() : 0;
+    save(); renderTodos(); renderToday(); renderStatus(); renderLive();
+    if(on) toast("할일을 완료했어요 🎉");
+  }
+
+  /* ---------------- 지난 다짐 / 메모 ---------------- */
+  function renderHistory(){
+    var list = st.mottoHistory.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).slice(0, 14);
+    $("histMeta").textContent = st.mottoHistory.length + "일";
+    if(!list.length){
+      $("histList").innerHTML = '<div class="empty">아직 지난 다짐 기록이 없어요.<br>오늘 다짐을 적으면 내일부터 여기에 쌓여요.</div>';
+      return;
+    }
+    $("histList").innerHTML = list.map(function(h){
+      return '<div class="hist" data-hist="' + esc(h.date) + '">' +
+        '<span class="dt">' + esc(shortLabel(h.date)) + '</span>' +
+        '<span class="ht' + (h.done ? " done" : "") + '">' + esc(h.text) + '</span>' +
+        '<span class="chip ' + (h.done ? "" : "off") + '">' + (h.done ? "실천" : "기록") + '</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  var memoList = $("memoList");
+  function renderMemos(){
+    $("memoCount").textContent = st.memos.length + "개 · 최신순";
+    if(!st.memos.length){
+      memoList.innerHTML = '<div class="empty">아직 메모가 없어요.<br>위에 적고 [메모 추가]를 눌러 보세요.</div>';
+      return;
+    }
+    memoList.innerHTML = st.memos.map(function(m){
+      return '<div class="memo" data-memo="' + m.id + '">' +
+        '<div class="memo-t">' + esc(m.when) + '</div>' +
+        '<div class="memo-b">' + esc(m.text) + '</div>' +
+        '<button class="x" data-act="del" aria-label="메모 삭제">✕</button>' +
+      '</div>';
+    }).join("");
+  }
+  memoList.addEventListener("click", function(e){
+    var t = e.target.closest("[data-act]");
+    if(!t || t.dataset.act !== "del") return;
+    var wrap = e.target.closest("[data-memo]");
+    if(!wrap) return;
+    st.memos = st.memos.filter(function(m){ return m.id !== wrap.dataset.memo; });
+    save(); renderMemos(); toast("메모를 지웠어요");
+  });
+
+  $("memoAdd").addEventListener("click", function(){
+    var ta = $("memoIn");
+    var v = ta.value.trim();
+    if(!v){ ta.focus(); return; }
+    st.memos.unshift({ id: uid("m"), text: v, when: stamp() });
+    ta.value = ""; ta.blur();
+    save(); renderMemos(); toast("메모를 저장했어요");
+  });
+  $("memoIn").addEventListener("keydown", function(e){
+    if(e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); $("memoAdd").click(); }
+  });
+
+  /* ---------------- 현황 ---------------- */
+  function renderStatus(){
+    var c = counts();
+    var hasMotto = !!(st.motto.text || "").trim();
+
+    $("statMotto").textContent = st.motto.done ? "완료" : (hasMotto ? "진행" : "–");
+    $("statPlan").textContent = c.evLeft;
+    $("statTodo").textContent = c.todoLeft;
+    $("statDone").textContent = c.done;
+    $("sumMeta").textContent = "오늘 " + c.done + " / " + c.total;
+
+    var mv = st.motto.done ? 100 : (hasMotto ? 50 : 0);
+    $("sumMottoBar").style.width = mv + "%";
+    $("sumMottoBar").className = mv >= 100 ? "full" : "";
+    $("sumMottoVv").textContent = st.motto.done ? "완료" : (hasMotto ? "진행" : "–");
+
+    var pv = c.todayEv.length ? Math.round(c.evDone / c.todayEv.length * 100) : 0;
+    $("sumPlanBar").style.width = pv + "%";
+    $("sumPlanBar").className = pv >= 100 ? "full" : "";
+    $("sumPlanVv").textContent = c.evDone + " / " + c.todayEv.length;
+
+    var tv = c.todoAll ? Math.round(c.todoDone / c.todoAll * 100) : 0;
+    $("sumTodoBar").style.width = tv + "%";
+    $("sumTodoBar").className = tv >= 100 ? "full" : "";
+    $("sumTodoVv").textContent = c.todoDone + " / " + c.todoAll;
+
+    $("statusHero").textContent = !st.active ? "모든 파트가 잠시 쉬고 있어요"
+      : (c.total && c.done === c.total ? "오늘 할 일을 모두 끝냈어요 🎉" : "오늘의 진행 상황");
+
+    $("staffList").innerHTML = PARTS.map(function(p){
+      var on = st.staff[p.id] !== false;
+      return '<div class="person" data-part="' + p.id + '">' +
+        '<div class="avatar">' + p.emoji + '</div>' +
+        '<div class="who"><div class="nm">' + esc(p.name) + '</div><div class="rl">' + esc(p.role) + '</div></div>' +
+        '<button class="switch' + (on ? " on" : "") + '" data-act="toggle" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(p.name) + ' 가동 전환"></button>' +
+      '</div>';
+    }).join("");
+  }
+
+  $("staffList").addEventListener("click", function(e){
+    var t = e.target.closest("[data-act]");
+    if(!t) return;
+    var row = e.target.closest("[data-part]");
+    if(!row) return;
+    var id = row.dataset.part;
+    var now = st.staff[id] !== false;
+    st.staff[id] = !now;
+    if(!st.active && !now) st.active = true;
+    save(); syncControls(); renderStatus(); renderLive();
+    toast(partById(id).name + (now ? " 파트를 재웠어요" : " 파트를 깨웠어요"));
+  });
+
+  $("allBtn").addEventListener("click", function(){
+    var anyOff = PARTS.some(function(p){ return st.staff[p.id] === false; });
+    if(anyOff || !st.active){
+      st.active = true;
+      PARTS.forEach(function(p){ st.staff[p.id] = true; });
+      toast("모든 파트를 깨웠어요");
+    } else {
+      st.active = false;
+      toast("모든 파트를 잠시 재웠어요");
+    }
+    save(); syncControls(); renderStatus();
+  });
+
+  /* ---------------- header live ---------------- */
+  function renderLive(){
+    var c = counts();
+    liveTxt.textContent = "오늘 " + c.done + " / " + c.total;
+    $("ctlPlan").textContent = c.evLeft;
+    $("ctlTodo").textContent = c.todoLeft;
+  }
+
+  $("planCtl").addEventListener("click", function(){ showView("plan"); });
+  $("todoCtl").addEventListener("click", function(){ showView("todo"); });
+  $("weekCtl").addEventListener("click", openWeek);
 
   /* ---------------- bottom sheet ---------------- */
-  var sheet = document.getElementById("sheet");
-  var backdrop = document.getElementById("backdrop");
-  var currentPart = null;
+  var sheet = $("sheet"), backdrop = $("backdrop");
+  var sheetMode = null, tipIdx = 0;
 
   function openSheet(){
     backdrop.classList.add("open");
@@ -556,73 +1176,100 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
     sheet.classList.remove("open");
     sheet.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    currentPart = null;
+    sheetMode = null;
   }
   backdrop.addEventListener("click", closeSheet);
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeSheet(); });
 
-  function openPart(id){
-    var p = partById(id); if(!p) return;
-    currentPart = id;
-    var on = isOn(id);
-    var v = progOf(p);
-    var note = st.notes[id] || "";
-    var alerted = st.alerts[id] !== false;
-    var reps = p.reports.map(function(r){
-      return '<div class="rep"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>';
+  function sheetHead(emoji, title, sub, chip){
+    return '<div class="grab"></div>' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-emoji">' + emoji + '</div>' +
+        '<div class="tt"><h3>' + esc(title) + '</h3><p>' + esc(sub) + '</p></div>' +
+        (chip ? '<span class="chip' + (chip.off ? " off" : "") + '">' + esc(chip.text) + '</span>' : '') +
+        '<button class="close" data-act="close" aria-label="닫기">✕</button>' +
+      '</div>';
+  }
+
+  function openWeek(){
+    sheetMode = "week";
+    var week = [], now = new Date(), base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var i, d, key;
+    for(i=6;i>=0;i--){
+      d = new Date(base.getTime() - i*86400000);
+      key = dstr(d);
+      if(key === todayStr()){
+        week.push({ date:key, text:(st.motto.text||"").trim(), done:!!st.motto.done });
+      } else {
+        var h = st.mottoHistory.filter(function(x){ return x.date === key; })[0];
+        week.push({ date:key, text: h ? h.text : "", done: h ? !!h.done : false });
+      }
+    }
+    var recorded = week.filter(function(w){ return w.text; }).length;
+    var doneDays = week.filter(function(w){ return w.done; }).length;
+    var evDone = st.events.filter(function(e){ return e.done && e.date >= dstr(new Date(base.getTime()-6*86400000)) && e.date <= todayStr(); }).length;
+    var todoDone = st.todos.filter(function(x){ return x.done && x.doneAt && x.doneAt >= base.getTime()-6*86400000; }).length;
+
+    var rows = week.map(function(w){
+      var dt = parseD(w.date);
+      return '<div class="hist">' +
+        '<span class="dt">' + (dt.getMonth()+1) + '/' + dt.getDate() + '(' + WD[dt.getDay()] + ')</span>' +
+        '<span class="ht' + (w.done ? " done" : "") + '">' + (w.text ? esc(w.text) : '<span style="color:#C3B4A2">다짐 없음</span>') + '</span>' +
+        (w.text ? '<span class="chip ' + (w.done ? "" : "off") + '">' + (w.done ? "실천" : "기록") + '</span>' : '') +
+      '</div>';
     }).join("");
 
-    sheet.innerHTML =
-      '<div class="grab"></div>' +
-      '<div class="sheet-head">' +
-        '<div class="sheet-emoji">' + p.emoji + '</div>' +
-        '<div class="tt"><h3>' + esc(p.name) + '</h3><p>' + esc(p.role) + ' · ' + esc(p.who) + '</p></div>' +
-        '<span class="chip ' + (on ? '' : 'off') + '">' + (on ? '가동 중' : '대기') + '</span>' +
-        '<button class="close" data-act="close" aria-label="닫기">✕</button>' +
+    sheet.innerHTML = sheetHead("🏛️", "주간 회고", "최근 7일 · 다짐과 완료한 일") +
+      '<div class="stats" style="margin-top:16px">' +
+        '<div class="stat"><b>' + recorded + '</b><span>다짐 기록</span></div>' +
+        '<div class="stat"><b>' + doneDays + '</b><span>실천 완료</span></div>' +
+        '<div class="stat"><b>' + evDone + '</b><span>완료 일정</span></div>' +
+        '<div class="stat"><b>' + todoDone + '</b><span>완료 할일</span></div>' +
       '</div>' +
-      '<div class="sec-label">🕒 최근 보고</div>' + reps +
-      '<div class="sec-label">📈 진행 상황</div>' +
-      '<div class="progtop"><b id="pct">' + v + '%</b><span>완료 기준</span></div>' +
-      '<div class="progrow">' +
-        '<div class="bar"><i id="pbar" class="' + (v >= 100 ? 'full' : '') + '" style="width:' + v + '%"></i></div>' +
-        '<div class="stp-wrap">' +
-          '<button class="stp" data-act="minus" aria-label="진행률 5% 줄이기">−</button>' +
-          '<button class="stp" data-act="plus" aria-label="진행률 5% 늘리기">+</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="sec-label">✏️ 빠른 메모</div>' +
-      '<textarea id="noteIn" rows="3" placeholder="이 파트에 남길 메모를 적어 주세요">' + esc(note) + '</textarea>' +
-      '<div class="note-actions">' +
-        '<button class="btn" data-act="saveNote">메모 저장</button>' +
-        '<button class="btn ghost" data-act="toMemo">메모 탭으로 보내기</button>' +
-      '</div>' +
-      '<div class="note-saved' + (note ? ' show' : '') + '" id="noteSaved"><em>저장된 메모</em>' + esc(note) + '</div>' +
-      '<div class="alertrow">' +
-        '<div class="al"><b>보고 알림 받기</b><span>이 파트의 완료 보고를 알려드려요</span></div>' +
-        '<button class="switch' + (alerted ? ' on' : '') + '" data-act="alerts" aria-pressed="' + (alerted ? 'true' : 'false') + '" aria-label="보고 알림"></button>' +
-      '</div>';
+      '<div class="sec-label">🎯 지난 7일 다짐</div>' + rows +
+      '<div class="note-actions" style="margin-top:14px"><button class="btn" data-act="goMotto">다짐 탭 열기</button></div>' +
+      '<p class="foot" style="margin-top:14px">완료 일정·할일은 최근 7일 기준이에요</p>';
     openSheet();
     sheet.scrollTop = 0;
   }
 
-  function openRoster(){
-    var rows = PARTS.filter(function(p){ return CORE.indexOf(p.id) >= 0; }).map(function(p){
-      var on = isOn(p.id);
-      return '<li><span class="rem">' + p.emoji + '</span><div class="rn"><b>' + esc(p.name) + ' · ' + esc(p.who) + '</b>' +
-             '<span>' + esc(p.role) + '</span></div><span class="chip ' + (on ? '' : 'off') + '">' + (on ? '가동' : '대기') + '</span></li>';
-    }).join("");
-    sheet.innerHTML =
-      '<div class="grab"></div>' +
-      '<div class="sheet-head">' +
-        '<div class="sheet-emoji">👥</div>' +
-        '<div class="tt"><h3>파트 명부</h3><p>콜비 본부 · 총 6명이 대표님을 모시고 있어요</p></div>' +
-        '<button class="close" data-act="close" aria-label="닫기">✕</button>' +
-      '</div>' +
-      '<ul class="roster">' + rows + '</ul>' +
-      '<div class="sec-label">🏛 공용 공간</div>' +
-      '<div class="rep"><b>대회의실</b><span>파트장 회의 · 의사결정</span></div>' +
-      '<div class="rep"><b>라운지</b><span>휴식 · 잡담</span></div>';
-    currentPart = null;
+  function areaLists(cat){
+    var evs = st.events.filter(function(e){ return e.cat === cat && !e.done; })
+      .sort(cmpEv).slice(0, 4);
+    var tds = st.todos.filter(function(x){ return x.cat === cat && !x.done; });
+    var evHtml = evs.length ? evs.map(function(e){
+      return '<div class="rep"><b>' + esc((e.date === todayStr()) ? (e.time || "오늘") : shortLabel(e.date)) + '</b><span>' + esc(e.title) + '</span></div>';
+    }).join("") : '<div class="empty" style="padding:8px 0 4px">예정된 일정이 없어요</div>';
+    var tdHtml = tds.length ? tds.map(function(x){
+      return '<div class="rep"><b>' + (x.v||0) + '%</b><span>' + esc(x.title) + '</span></div>';
+    }).join("") : '<div class="empty" style="padding:8px 0 4px">남은 할일이 없어요</div>';
+    return { ev: evHtml, todo: tdHtml, evN: evs.length, todoN: tds.length };
+  }
+
+  function openArea(cat){
+    var p = partById(cat);
+    if(!p) return;
+    sheetMode = { type:"area", cat: cat };
+    var l = areaLists(cat);
+    sheet.innerHTML = sheetHead(p.emoji, p.name, p.role + " · " + (l.todoN + l.evN) + "건 남음") +
+      '<div class="sec-label">📅 예정된 일정</div><div id="areaEv">' + l.ev + '</div>' +
+      '<div class="sec-label">✅ 남은 할일</div><div id="areaTodo">' + l.todo + '</div>' +
+      '<div class="addrow"><input id="areaIn" type="text" placeholder="' + esc(p.name) + ' 할일 추가" maxlength="80"><button class="btn sm" data-act="areaAdd">추가</button></div>' +
+      '<p class="foot" style="margin-top:12px">일정으로 넣으려면 일정 탭에서 분야를 골라 주세요</p>';
+    openSheet();
+    sheet.scrollTop = 0;
+  }
+
+  function openLounge(){
+    sheetMode = "lounge";
+    var c = counts();
+    sheet.innerHTML = sheetHead("☕", "라운지", "휴식 · 잠깐 쉬어가기") +
+      '<div class="sec-label">🌤 오늘</div>' +
+      '<div class="rep"><b>완료</b><span>' + c.done + ' / ' + c.total + ' · 다짐은 ' + (st.motto.done ? "실천 완료" : ((st.motto.text||"").trim() ? "진행 중" : "아직 없음")) + '</span></div>' +
+      '<div class="rep"><b>남은 일</b><span>일정 ' + c.evLeft + '개 · 할일 ' + c.todoLeft + '개</span></div>' +
+      '<div class="sec-label">🫖 잠깐 쉬어가기</div>' +
+      '<div class="note-saved" id="tipBox">' + esc(TIPS[tipIdx]) + '</div>' +
+      '<div class="note-actions" style="margin-top:12px"><button class="btn ghost" data-act="tip">다른 팁</button></div>';
     openSheet();
     sheet.scrollTop = 0;
   }
@@ -632,281 +1279,71 @@ textarea:focus,input[type=text]:focus{border-color:#D6B98E;box-shadow:0 0 0 3px 
     if(!t) return;
     var act = t.dataset.act;
     if(act === "close"){ closeSheet(); return; }
-    if(!currentPart) return;
-    var p = partById(currentPart); if(!p) return;
-
-    if(act === "plus" || act === "minus"){
-      var v = progOf(p) + (act === "plus" ? 5 : -5);
-      v = Math.max(0, Math.min(100, v));
-      st.progress[p.id] = v; save();
-      var pct = sheet.querySelector("#pct"), bar = sheet.querySelector("#pbar");
-      if(pct) pct.textContent = v + "%";
-      if(bar){ bar.style.width = v + "%"; bar.className = v >= 100 ? "full" : ""; }
-      if(v === 100) toast("완료로 표시했어요");
+    if(act === "tip"){
+      tipIdx = (tipIdx + 1) % TIPS.length;
+      var box = sheet.querySelector("#tipBox");
+      if(box) box.textContent = TIPS[tipIdx];
       return;
     }
-    if(act === "saveNote"){
-      var ta = sheet.querySelector("#noteIn");
-      var txt = (ta && ta.value || "").trim();
-      if(!txt){ toast("메모를 먼저 적어 주세요"); return; }
-      st.notes[p.id] = txt; save();
-      var box = sheet.querySelector("#noteSaved");
-      box.innerHTML = "<em>저장된 메모</em>" + esc(txt);
-      box.classList.add("show");
-      toast("메모를 저장했어요");
-      return;
-    }
-    if(act === "toMemo"){
-      var ta2 = sheet.querySelector("#noteIn");
-      var txt2 = (ta2 && ta2.value || "").trim();
-      if(!txt2){ toast("보낼 메모를 먼저 적어 주세요"); return; }
-      addMemo("[" + p.name + "] " + txt2, true);
-      toast("메모 탭에 담았어요");
-      return;
-    }
-    if(act === "alerts"){
-      var now = st.alerts[p.id] !== false;
-      st.alerts[p.id] = !now; save();
-      t.classList.toggle("on", !now);
-      t.setAttribute("aria-pressed", (!now) ? "true" : "false");
-      toast(!now ? "보고 알림을 껐어요" : "보고 알림을 켰어요");
-      return;
-    }
-  });
-
-  /* ---------------- 회의실 ---------------- */
-  var agendaList = document.getElementById("agendaList");
-  var agendaMeta = document.getElementById("agendaMeta");
-
-  function renderAgenda(){
-    agendaList.innerHTML = st.agenda.map(function(a){
-      return '<div class="row" data-ag="' + a.id + '">' +
-        '<div class="check' + (a.done ? ' done' : '') + '" data-act="toggle" role="checkbox" aria-checked="' + (a.done ? 'true' : 'false') + '" tabindex="0">' + (a.done ? '✓' : '') + '</div>' +
-        '<div class="txt' + (a.done ? ' done' : '') + '" data-act="toggle">' + esc(a.text) + '</div>' +
-        '<button class="x" data-act="del" aria-label="안건 삭제">✕</button>' +
-      '</div>';
-    }).join("") || '<div class="empty">안건이 없어요.</div>';
-    var done = st.agenda.filter(function(a){ return a.done; }).length;
-    agendaMeta.textContent = done + " / " + st.agenda.length + " 완료";
-  }
-
-  agendaList.addEventListener("click", function(e){
-    var t = e.target.closest("[data-act]");
-    if(!t) return;
-    var row = e.target.closest("[data-ag]");
-    if(!row) return;
-    var id = row.dataset.ag;
-    var it = st.agenda.filter(function(a){ return a.id === id; })[0];
-    if(!it) return;
-    if(t.dataset.act === "toggle"){ it.done = !it.done; save(); renderAgenda(); }
-    if(t.dataset.act === "del"){
-      st.agenda = st.agenda.filter(function(a){ return a.id !== id; });
-      save(); renderAgenda(); toast("안건을 지웠어요");
-    }
-  });
-  agendaList.addEventListener("keydown", function(e){
-    if((e.key === " " || e.key === "Enter") && e.target.classList.contains("check")){
-      e.preventDefault(); e.target.click();
-    }
-  });
-  document.getElementById("agendaAdd").addEventListener("click", function(){
-    var inp = document.getElementById("agendaIn");
-    var v = inp.value.trim();
-    if(!v){ inp.focus(); return; }
-    st.agenda.push({ id:"a" + Date.now(), text:v, done:false });
-    inp.value = ""; save(); renderAgenda();
-    toast("안건을 추가했어요");
-  });
-  document.getElementById("agendaIn").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("agendaAdd").click(); }
-  });
-
-  var minutesEl = document.getElementById("minutes");
-  var minutesTag = document.getElementById("minutesTag");
-  var minTimer = null;
-  minutesEl.value = st.minutes || "";
-  minutesEl.addEventListener("input", function(){
-    st.minutes = minutesEl.value;
-    minutesTag.textContent = "저장 중…";
-    clearTimeout(minTimer);
-    minTimer = setTimeout(function(){
+    if(act === "goMotto"){ closeSheet(); showView("motto"); return; }
+    if(act === "areaAdd" && sheetMode && sheetMode.type === "area"){
+      var inp = sheet.querySelector("#areaIn");
+      var v = inp ? inp.value.trim() : "";
+      if(!v){ if(inp) inp.focus(); return; }
+      st.todos.push({ id: uid("t"), title: v, cat: sheetMode.cat, done:false, v:0, created: Date.now() });
       save();
-      minutesTag.textContent = "저장됨 · " + nowHM();
-    }, 600);
-  });
-
-  /* ---------------- 작업실 ---------------- */
-  var jobList = document.getElementById("jobList");
-  var jobMeta = document.getElementById("jobMeta");
-  var jobHeroCount = document.getElementById("jobHeroCount");
-
-  function renderJobs(){
-    jobList.innerHTML = st.jobs.map(function(j){
-      var v = Math.max(0, Math.min(100, j.v));
-      return '<div class="job" data-job="' + j.id + '">' +
-        '<div class="job-top">' +
-          '<span class="je">' + j.e + '</span>' +
-          '<div style="flex:1;min-width:0">' +
-            '<div class="job-title' + (v >= 100 ? ' done' : '') + '">' + esc(j.t) + '</div>' +
-            '<div class="job-part">' + esc(j.p) + (v >= 100 ? ' · 완료' : '') + '</div>' +
-          '</div>' +
-          '<button class="x" data-act="del" aria-label="작업 삭제">✕</button>' +
-        '</div>' +
-        '<div class="job-bot">' +
-          '<button class="stp" data-act="minus" aria-label="진행률 줄이기">−</button>' +
-          '<div class="bar"><i class="' + (v >= 100 ? 'full' : '') + '" style="width:' + v + '%"></i></div>' +
-          '<button class="stp" data-act="plus" aria-label="진행률 늘리기">+</button>' +
-          '<span class="pct">' + v + '%</span>' +
-        '</div>' +
-      '</div>';
-    }).join("") || '<div class="empty">진행 중인 작업이 없어요.</div>';
-    jobMeta.textContent = st.jobs.length + "건";
-    jobHeroCount.textContent = st.jobs.filter(function(j){ return j.v < 100; }).length;
-  }
-
-  jobList.addEventListener("click", function(e){
-    var t = e.target.closest("[data-act]");
-    if(!t) return;
-    var wrap = e.target.closest("[data-job]");
-    if(!wrap) return;
-    var id = wrap.dataset.job;
-    var j = st.jobs.filter(function(x){ return x.id === id; })[0];
-    if(!j) return;
-    if(t.dataset.act === "plus"){ j.v = Math.min(100, j.v + 10); save(); renderJobs(); if(j.v === 100) toast("작업을 완료했어요 🎉"); }
-    if(t.dataset.act === "minus"){ j.v = Math.max(0, j.v - 10); save(); renderJobs(); }
-    if(t.dataset.act === "del"){
-      st.jobs = st.jobs.filter(function(x){ return x.id !== id; });
-      save(); renderJobs(); toast("작업을 지웠어요");
+      inp.value = "";
+      var l = areaLists(sheetMode.cat);
+      var evBox = sheet.querySelector("#areaEv"), tdBox = sheet.querySelector("#areaTodo");
+      if(evBox) evBox.innerHTML = l.ev;
+      if(tdBox) tdBox.innerHTML = l.todo;
+      renderTodos(); renderToday(); renderStatus(); renderLive();
+      toast("할일로 추가했어요");
+      if(inp) inp.focus();
     }
   });
-  document.getElementById("jobAdd").addEventListener("click", function(){
-    var inp = document.getElementById("jobIn");
-    var v = inp.value.trim();
-    if(!v){ inp.focus(); return; }
-    st.jobs.push({ id:"j" + Date.now(), e:"📌", t:v, p:"대표님 지시", v:0 });
-    inp.value = ""; save(); renderJobs();
-    toast("작업을 추가했어요");
-  });
-  document.getElementById("jobIn").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); document.getElementById("jobAdd").click(); }
-  });
 
-  /* ---------------- 비서현황 ---------------- */
-  var staffList = document.getElementById("staffList");
-  var sharedList = document.getElementById("sharedList");
-  var staffMeta = document.getElementById("staffMeta");
-  var staffHero = document.getElementById("staffHero");
-
-  function personRow(p){
-    var on = isOn(p.id);
-    return '<div class="person" data-part="' + p.id + '">' +
-      '<div class="avatar">' + p.emoji + '</div>' +
-      '<div class="who" data-act="open">' +
-        '<div class="nm">' + esc(p.name) + (p.id === "command" ? ' <span class="chip" style="padding:2px 6px;font-size:9px">본부</span>' : '') + '</div>' +
-        '<div class="rl">' + esc(p.who) + ' · ' + esc(p.role) + '</div>' +
-      '</div>' +
-      '<button class="switch' + (on ? ' on' : '') + '" data-act="toggle" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(p.name) + ' 가동 전환"></button>' +
-    '</div>';
-  }
-
-  function renderStaff(){
-    staffList.innerHTML = PARTS.filter(function(p){ return CORE.indexOf(p.id) >= 0; }).map(personRow).join("");
-    sharedList.innerHTML = PARTS.filter(function(p){ return SHARED.indexOf(p.id) >= 0; }).map(personRow).join("");
-    var on = CORE.filter(function(id){ return isOn(id); }).length;
-    staffMeta.textContent = CORE.length + "명 중 " + on + "명 가동";
-    staffHero.textContent = !st.active ? "모든 파트가 잠시 쉬고 있어요"
-      : (on === CORE.length ? "지금 5개 파트가 움직이고 있어요" : "지금 " + Math.max(0, on-1) + "개 파트가 움직이고 있어요");
-  }
-
-  function renderStats(){
-    var on = CORE.filter(function(id){ return isOn(id); }).length;
-    document.getElementById("statOn").textContent = Math.max(0, on - 1);
-    document.getElementById("statOff").textContent = Math.max(0, CORE.length - on);
-    var reps = 0;
-    PARTS.forEach(function(p){ reps += p.reports.length; });
-    document.getElementById("statRep").textContent = reps;
-  }
-
-  function bindRows(root){
-    root.addEventListener("click", function(e){
-      var t = e.target.closest("[data-act]");
-      var row = e.target.closest("[data-part]");
-      if(!row) return;
-      var id = row.dataset.part;
-      if(t && t.dataset.act === "toggle"){
-        var now = st.staff[id] !== false;
-        st.staff[id] = !now;
-        if(!st.active && !now){ st.active = true; }
-        save(); syncControls();
-        toast(partById(id).name + (now ? " 파트를 재웠어요" : " 파트를 깨웠어요"));
-        return;
-      }
-      openPart(id);
-    });
-  }
-  bindRows(staffList);
-  bindRows(sharedList);
-
-  /* ---------------- 메모 ---------------- */
-  var memoList = document.getElementById("memoList");
-  var memoCount = document.getElementById("memoCount");
-
-  function renderMemos(){
-    if(!st.memos.length){
-      memoList.innerHTML = '<div class="empty">아직 메모가 없어요.<br>위에 적고 [메모 추가]를 눌러 보세요.</div>';
-      memoCount.textContent = "0개 · 최신순";
-      return;
+  sheet.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target && e.target.id === "areaIn"){
+      var btn = sheet.querySelector('[data-act="areaAdd"]');
+      if(btn){ e.preventDefault(); btn.click(); }
     }
-    memoList.innerHTML = st.memos.map(function(m){
-      return '<div class="memo" data-memo="' + m.id + '">' +
-        '<div class="memo-t">' + esc(m.when) + '</div>' +
-        '<div class="memo-b">' + esc(m.text) + '</div>' +
-        '<button class="x" data-act="del" aria-label="메모 삭제">✕</button>' +
-      '</div>';
-    }).join("");
-    memoCount.textContent = st.memos.length + "개 · 최신순";
-  }
-
-  function addMemo(text, silent){
-    st.memos.unshift({ id:"m" + Date.now() + Math.floor(Math.random()*99), text:text, when:stamp() });
-    save(); renderMemos();
-    if(!silent) toast("메모를 저장했어요");
-  }
-
-  memoList.addEventListener("click", function(e){
-    var t = e.target.closest("[data-act]");
-    if(!t || t.dataset.act !== "del") return;
-    var wrap = e.target.closest("[data-memo]");
-    if(!wrap) return;
-    st.memos = st.memos.filter(function(m){ return m.id !== wrap.dataset.memo; });
-    save(); renderMemos(); toast("메모를 지웠어요");
-  });
-
-  document.getElementById("memoAdd").addEventListener("click", function(){
-    var ta = document.getElementById("memoIn");
-    var v = ta.value.trim();
-    if(!v){ ta.focus(); return; }
-    addMemo(v, false);
-    ta.value = "";
-    ta.blur();
-  });
-  document.getElementById("memoIn").addEventListener("keydown", function(e){
-    if(e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); document.getElementById("memoAdd").click(); }
   });
 
   /* ---------------- boot ---------------- */
-  renderAgenda();
-  renderJobs();
-  renderStaff();
-  renderStats();
+  window.addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) save(); });
+
+  rollMotto();
+  if(!planDate.value) planDate.value = todayStr();
+  planDate.addEventListener("change", function(){
+    $("planAddMeta").textContent = planDate.value ? dayLabel(planDate.value) : "오늘";
+  });
+
+  syncMottoUI();
+  renderLive();
+  renderToday();
+  renderPlan();
+  renderTodos();
+  renderHistory();
   renderMemos();
+  renderStatus();
   syncControls();
 })();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function (reg) { if (reg && reg.update) reg.update(); })
+      .catch(function () {});
   });
 }
 </script>
